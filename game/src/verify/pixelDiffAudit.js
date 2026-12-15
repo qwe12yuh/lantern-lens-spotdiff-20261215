@@ -1,9 +1,9 @@
-// Automated 240/240 Canvas Pixel-Diff & Hitbox Zero-Drift Verifier across all 20 chapters.
+// Automated 288/288 Canvas Pixel-Diff & Hitbox Zero-Drift Auditor across all 24 chapters.
 // Asserts: (1) every difference has strong visible pixel delta inside (x, y, r),
 // (2) 0 unintended drift pixels outside target circles, (3) zero overlapping hitboxes,
 // (4) every chapter's assigned culprit's 3 signature Tells are present in its 12 slips!
 
-export function verifyAll240SlipsZeroDrift(chapters, bakeChapterPlates, getForgerById) {
+export function verifyAllSlipsZeroDrift(chapters, bakeChapterPlates, getForgerById) {
   const chapterReports = [];
   let totalDiffs = 0;
   let totalOutsideDrift = 0;

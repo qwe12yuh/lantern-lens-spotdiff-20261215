@@ -2,7 +2,7 @@
 // Score/Streak, 3-Spectrum Loupe selector, Shutter-Blink, Undo, Hint, Pause, Audio & Restart.
 
 import { RULES } from '../config.js';
-import { getLensSpectrum } from '../systems/dualPanelLoupeAndSpectralLens.js';
+import { getLensSpectrum } from '../optics/spectralLoupe.js';
 
 function formatClock(sec) {
   const s = Math.max(0, Math.ceil(sec));
@@ -49,7 +49,7 @@ export function createHudController(engine, audio, onRefreshAll) {
     const remaining = total - found;
     const atlas = engine.getAtlasSummary();
 
-    els.atlasCounter.textContent = `${atlas.foundSlips}/${atlas.totalSlips} SLIPS · 20 CH · 6 FORGERS`;
+    els.atlasCounter.textContent = `${atlas.foundSlips}/${atlas.totalSlips} SLIPS · ${atlas.chapterCount} CH · 6 FORGERS`;
     els.chapterTitle.textContent = `CH. ${ch.roman} · ${ch.title}`;
     els.modePill.textContent = mode.id === 'daily' ? state.dailyCaseCode : mode.label.toUpperCase();
     els.foundLabel.textContent = `${found}/${total} FOUND · ${remaining} LEFT`;

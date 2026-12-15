@@ -1,18 +1,19 @@
-// 20-Chapter Atlas & 240-Slip Registry: manages chapter progression, 2x deterministic baking & culprit links.
+// 24-Chapter Atlas & 288-Slip Registry: manages chapter progression, 2x deterministic baking & culprit links.
 
 import { PLATE_H, PLATE_SUPERSAMPLE, PLATE_W } from '../config.js';
+import { computeAtlasSummary } from './atlasStats.js';
 
 const registeredChapters = [];
 const plateCache = new Map();
 
 export const ATLAS_METADATA = Object.freeze({
-  chapterCount: 20,
+  chapterCount: 24,
   slipsPerChapter: 12,
-  totalVerifiedSlips: 240,
+  totalVerifiedSlips: 288,
   title: "Lantern & Lens: The Forger's Atlas",
 });
 
-/** Register all 20 illustrated chapter modules at boot (called by sceneRegistryLoader.js). */
+/** Register all 24 illustrated chapter modules at boot (called by chapterLoader.js). */
 export function registerChapterModules(chapterList) {
   registeredChapters.length = 0;
   for (const ch of chapterList) {
@@ -45,22 +46,9 @@ export function getChapterById(id) {
   return registeredChapters[getChapterIndexById(id)] || null;
 }
 
-/** Summarize chapter statistics across all 20 plates for Atlas HUD & completion plaques. */
+/** Summarize chapter statistics across all 24 plates for Atlas HUD & completion plaques. */
 export function summarizeAtlasProgress(atlasFoundByChapter, clearedChapters, unmaskedChapters) {
-  let foundSlips = 0;
-  let totalSlips = 0;
-  for (const ch of registeredChapters) {
-    totalSlips += ch.diffs.length;
-    foundSlips += atlasFoundByChapter.get(ch.id)?.size ?? 0;
-  }
-  return {
-    foundSlips,
-    totalSlips,
-    clearedCount: clearedChapters.size,
-    unmaskedCount: unmaskedChapters.size,
-    chapterCount: registeredChapters.length,
-    percent: totalSlips > 0 ? Math.round((foundSlips / totalSlips) * 100) : 0,
-  };
+  return computeAtlasSummary(registeredChapters, atlasFoundByChapter, clearedChapters, unmaskedChapters);
 }
 
 /**

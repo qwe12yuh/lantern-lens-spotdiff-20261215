@@ -2,6 +2,8 @@
 // plus Shutter-Blink Quick Compare (B key).
 
 import { LEFT_PANEL, PLATE_H, PLATE_W, RIGHT_PANEL, RULES } from '../config.js';
+import { renderOilRakingLightPass } from './rakingLightFilter.js';
+import { renderUvFluorescencePass } from './uvFluorescenceLayer.js';
 
 export const LENS_SPECTRUMS = Object.freeze({
   daylight: {
@@ -130,40 +132,21 @@ export function drawDualPanelSpectralLoupe(ctx, state) {
       radius * 2
     );
 
-    // Spectral optical filter pass inside lens interior
+    // Spectral optical filter pass inside lens interior (real Oil Raking-Light & 365nm UV Fluorescence!)
     if (lens.id === 'oil') {
-      ctx.globalCompositeOperation = 'soft-light';
-      const oilG = ctx.createRadialGradient(cx - 18, cy - 20, 6, cx, cy, radius);
-      oilG.addColorStop(0, 'rgba(255, 224, 128, 0.58)');
-      oilG.addColorStop(0.65, 'rgba(242, 148, 52, 0.24)');
-      oilG.addColorStop(1, 'rgba(42, 18, 6, 0.25)');
-      ctx.fillStyle = oilG;
-      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-      ctx.globalCompositeOperation = 'source-over';
+      renderOilRakingLightPass(ctx, { cx, cy, radius, elapsed: state.elapsed });
     } else if (lens.id === 'uv') {
-      ctx.fillStyle = lens.tint;
-      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-      // Subtle 365nm UV spectral ring & fluorescent craft crosshair inside UV prism
-      ctx.strokeStyle = 'rgba(130, 245, 255, 0.42)';
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius * 0.62, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      if (isVariantPlate) {
-        // Subtle spectral watermark sheen if hovering directly over an unfound anomaly
-        const nearUnfound = state.chapter.diffs.some(
-          (d) => !state.foundIds.has(d.id) && Math.hypot(px - d.x, py - d.y) <= d.r + 6
-        );
-        if (nearUnfound) {
-          const uvGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, radius * 0.72);
-          uvGlow.addColorStop(0, 'rgba(110, 255, 232, 0.24)');
-          uvGlow.addColorStop(1, 'rgba(140, 100, 255, 0)');
-          ctx.fillStyle = uvGlow;
-          ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-        }
-      }
+      renderUvFluorescencePass(ctx, {
+        cx,
+        cy,
+        radius,
+        px,
+        py,
+        zoom,
+        state,
+        isVariantPlate,
+        tint: lens.tint,
+      });
     }
 
     // Crystal curvature glare & specular arc

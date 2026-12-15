@@ -1,7 +1,7 @@
 // Scoring math, streak bonus scaling, star ratings, and accuracy calculators.
 
 import { RULES } from '../config.js';
-import { getTellFamily } from '../systems/twelveForgeryTellFamilies.js';
+import { getTellFamily } from '../deduction/forensicTells.js';
 
 export function computeFindPoints(streak, diff, difficultyTier) {
   const tell = getTellFamily(diff.tell);

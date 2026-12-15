@@ -129,7 +129,7 @@ export function drawDiscoveryCallout(ctx, panels, callout, diffs) {
   const measuredTitle = ctx.measureText(callout.title).width;
   ctx.font = '800 10.5px -apple-system, BlinkMacSystemFont, sans-serif';
   const measuredSub = ctx.measureText(callout.sub).width;
-  const pillW = Math.max(188, Math.min(352, Math.max(measuredTitle, measuredSub) + 34));
+  const pillW = Math.max(188, Math.min(448, Math.max(measuredTitle, measuredSub) + 34));
   const pillH = 40;
   // Test the lower gutter first, moving up only if a slip would intersect the toast.
   const [cx, cy] = [554, 510, 452, 398, 340, 285, 230, 175].flatMap(y =>

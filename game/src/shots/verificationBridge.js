@@ -1,12 +1,15 @@
-// Deterministic Verification Bridge (window.__LANTERN_LENS__) for automated 240/240 pixel-diff & play testing.
+// Deterministic Verification Bridge (window.__LANTERN_LENS__) for automated 288/288 pixel-diff & play testing.
 
-import { verifyAll240SlipsZeroDrift } from '../systems/pixelDiffZeroDriftVerifier.js';
+import { verifyAllSlipsZeroDrift } from '../verify/pixelDiffAudit.js';
 
 export function attachVerificationBridge(engine, renderNow, onRefreshAll) {
   window.__LANTERN_LENS__ = {
     engine,
+    verifyAllSlips() {
+      return verifyAllSlipsZeroDrift(engine.chapters, engine.bakeChapterPlates, engine.getForgerById);
+    },
     verifyAll240Slips() {
-      return verifyAll240SlipsZeroDrift(engine.chapters, engine.bakeChapterPlates, engine.getForgerById);
+      return verifyAllSlipsZeroDrift(engine.chapters, engine.bakeChapterPlates, engine.getForgerById);
     },
     renderNow() {
       onRefreshAll();

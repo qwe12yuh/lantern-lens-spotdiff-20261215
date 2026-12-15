@@ -1,16 +1,16 @@
-// Forger's Atlas & Case-Closed Verdict Modal: displays all 20 Chapters (240 Verified Slips),
+// Forger's Atlas & Case-Closed Verdict Modal: displays all 24 Chapters (288 Verified Slips),
 // all 6 Illustrated Guild Forger Portraits with UNMASKED stamps, 4 Modes, 3 Tiers & 9,999 Daily Seeds.
 
+import { getAllChapters } from '../atlas/chapterRegistry.js';
+import { getTellFamily } from '../deduction/forensicTells.js';
+import { getAllForgers } from '../deduction/forgerDossier.js';
+import { portraitAt } from '../forgers/portraitEngraving.js';
 import {
   DIFFICULTY_ORDER,
   DIFFICULTY_TIERS,
   MODE_ORDER,
   PLAY_MODES,
-} from '../systems/fourModesAnd9999DailySeeds.js';
-import { portraitAt } from '../forgers/portraitEngraving.js';
-import { getAllForgers } from '../systems/sixForgersDeductionDossier.js';
-import { getTellFamily } from '../systems/twelveForgeryTellFamilies.js';
-import { getAllChapters } from '../systems/twentyChaptersAnd240Slips.js';
+} from '../modes/expeditionModes.js';
 
 function escapeHtml(str) {
   return String(str)
@@ -208,7 +208,7 @@ export function createAtlasAndForgerModalController(engine, onRefreshAll) {
     `;
   }
 
-  function buildTwentyChapterGrid(state) {
+  function buildTwentyFourChapterGrid(state) {
     const chapters = getAllChapters();
     const tiles = chapters
       .map((ch, idx) => {
@@ -236,10 +236,10 @@ export function createAtlasAndForgerModalController(engine, onRefreshAll) {
     return `
       <div class="atlas-section">
         <div class="atlas-head-row">
-          <span class="atlas-section-title">20-Chapter Exhibition Atlas · 240 Verified Slips</span>
-          <span class="atlas-section-hint">Zero-drift pixel verified across 20 palettes</span>
+          <span class="atlas-section-title">24-Chapter Exhibition Atlas · 288 Verified Slips</span>
+          <span class="atlas-section-hint">Zero-drift pixel verified across 24 palettes · 4 cases per Forger</span>
         </div>
-        <div class="chapter-grid-20">${tiles}</div>
+        <div class="chapter-grid-24">${tiles}</div>
       </div>
     `;
   }
@@ -283,7 +283,7 @@ export function createAtlasAndForgerModalController(engine, onRefreshAll) {
         <div class="atlas-explorer-pane">
           ${buildModesAndSeedRow(state)}
           ${buildForgersRow(state)}
-          ${buildTwentyChapterGrid(state)}
+          ${buildTwentyFourChapterGrid(state)}
         </div>
       </div>
     `;

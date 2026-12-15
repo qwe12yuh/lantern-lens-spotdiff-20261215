@@ -25,7 +25,7 @@ export function applyShowcasePreset(engine, shotName) {
         y: 384,
         panel: 'right',
         title: 'A golden luna moth emerged in the botanical frame',
-        sub: '+300 · STREAK ×4 · INSCRIPTION',
+        sub: '+300 · STREAK ×4 · TELL: INSCRIPTION → MOTH ARCHIVIST (2/3)',
         age: 0.45,
         life: 3.2,
       },
@@ -97,11 +97,11 @@ export function applyShowcasePreset(engine, shotName) {
 
   if (shotName === 'complete') {
     // Shot 4: Rich Forger's Atlas & Case-Closed Verdict over completed Ch. II Canal-Side Patisserie —
-    // 20 Chapters (240 Slips), 6 Illustrated Guild Forger Portraits with UNMASKED wax seal, Daily Seed #4242!
+    // 24 Chapters (288 Slips), 6 Illustrated Guild Forger Portraits with UNMASKED wax seal, Daily Seed #4242!
     engine.setDailySeed(4242, false);
 
-    // Populate authentic prior Expedition progress across the 20-chapter Atlas
-    const priorCleared = ['atelier', 'conservatory', 'observatory', 'nightMarket', 'clocktower', 'lighthouseKeep'];
+    // Populate authentic prior Expedition progress across the 24-chapter Atlas
+    const priorCleared = ['atelier', 'conservatory', 'observatory', 'nightMarket', 'clocktower', 'lighthouseKeep', 'gildedBelfry'];
     for (const chId of priorCleared) {
       const ch = engine.chapters.find((c) => c.id === chId);
       if (!ch) continue;
@@ -113,8 +113,8 @@ export function applyShowcasePreset(engine, shotName) {
       for (const d of ch.diffs) set.add(d.id);
       state.atlasFoundByChapter.set(ch.id, set);
     }
-    // Partial finds on two additional chapters so Atlas feels alive
-    for (const [chId, n] of [['harbor', 7], ['cartographerDome', 5]]) {
+    // Partial finds on three additional chapters so the 6x4 Atlas feels alive
+    for (const [chId, n] of [['harbor', 7], ['cartographerDome', 5], ['royalMint', 4]]) {
       const ch = engine.chapters.find((c) => c.id === chId);
       if (!ch) continue;
       const set = state.atlasFoundByChapter.get(ch.id) || new Set();

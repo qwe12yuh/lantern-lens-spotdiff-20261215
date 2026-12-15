@@ -1,20 +1,21 @@
-export const SPEC={chapters:20,diffs:240,forgers:6,tells:12,modes:4,lenses:3,seeds:9999};
+export const SPEC={chapters:24,diffs:288,forgers:6,tells:12,modes:4,lenses:3,seeds:9999};
 
-import { ATLAS_METADATA, bakeChapterPlates, getAllChapters } from './systems/twentyChaptersAnd240Slips.js';
-import { getAllForgers, getForgerById } from './systems/sixForgersDeductionDossier.js';
-import { createOilLanternWickSystem } from './systems/oilLanternWickAndFlameTension.js';
-import { getTellCount } from './systems/twelveForgeryTellFamilies.js';
-import { LENS_ORDER } from './systems/dualPanelLoupeAndSpectralLens.js';
-import { verifyAll240SlipsZeroDrift } from './systems/pixelDiffZeroDriftVerifier.js';
-import { buildPrescriptiveMissAudit } from './systems/prescriptiveMissFeedbackAndCompass.js';
-import { createArchivistAudioSynth } from './systems/archivistWebAudioAndFoley.js';
-import { MODE_ORDER } from './systems/fourModesAnd9999DailySeeds.js';
+import { ATLAS_METADATA, bakeChapterPlates, getAllChapters } from './atlas/chapterRegistry.js';
+import { getAllForgers, getForgerById } from './deduction/forgerDossier.js';
+import { getTellCount } from './deduction/forensicTells.js';
+import { createOilLanternWickSystem } from './lantern/oilWickTension.js';
+import { LENS_ORDER } from './optics/spectralLoupe.js';
+import { renderUvFluorescencePass } from './optics/uvFluorescenceLayer.js';
+import { verifyAllSlipsZeroDrift } from './verify/pixelDiffAudit.js';
+import { buildPrescriptiveMissAudit } from './feedback/missAuditCompass.js';
+import { createArchivistAudioSynth } from './audio/archivistFoley.js';
+import { MODE_ORDER } from './modes/expeditionModes.js';
 import { renderExhibitionStage } from './render/stageComposer.js';
-import { createAtlasAndForgerModalController } from './ui/atlasAndForgerCaseModal.js';
+import { createAtlasAndForgerModalController } from './ui/atlasCaseModal.js';
 
 import { initTellFamilies } from './tells/tellRegistryLoader.js';
 import { initGuildForgers } from './forgers/forgerRegistryLoader.js';
-import { initAllTwentyChapters } from './scenes/sceneRegistryLoader.js';
+import { initAllChapters } from './chapters/chapterLoader.js';
 import { initStageRenderLayers } from './render/renderLayersLoader.js';
 import { ARCHIVIST_FOLEY_BANK } from './audio/foleyWaveforms.js';
 import { STAGE_H, STAGE_W } from './config.js';
@@ -30,11 +31,11 @@ import { attachViewportScaler } from './input/viewportScaler.js';
 import { applyShowcasePreset } from './shots/showcasePresets.js';
 import { attachVerificationBridge } from './shots/verificationBridge.js';
 
-export function bootLanternAndLensV3() {
-  // 1. Register all 12 Forensic Tell Families, 6 Guild Forgers, 20 Illustrated Chapters & 6 Canvas Stage Layers
+export function bootLanternAndLens() {
+  // 1. Register all 12 Forensic Tell Families, 6 Guild Forgers, 24 Illustrated Chapters & 6 Canvas Stage Layers
   initTellFamilies();
   initGuildForgers();
-  initAllTwentyChapters();
+  initAllChapters();
   initStageRenderLayers();
 
   const shell = document.getElementById('viewport-shell');
@@ -81,7 +82,7 @@ export function bootLanternAndLensV3() {
   const renderNow = () => renderExhibitionStage(ctx, engine);
   attachVerificationBridge(engine, renderNow, refreshAllUI);
 
-  // Sanity snapshot proving headline imports are live
+  // Sanity snapshot proving all domain subsystems are live
   window.__LANTERN_LENS__.spec = {
     ...SPEC,
     title: ATLAS_METADATA.title,
@@ -90,7 +91,8 @@ export function bootLanternAndLensV3() {
     loadedTells: getTellCount(),
     modes: MODE_ORDER.length,
     lenses: LENS_ORDER.length,
-    verifierReady: typeof verifyAll240SlipsZeroDrift === 'function',
+    uvOpticsReady: typeof renderUvFluorescencePass === 'function',
+    verifierReady: typeof verifyAllSlipsZeroDrift === 'function',
     wickReady: typeof createOilLanternWickSystem === 'function',
     auditReady: typeof buildPrescriptiveMissAudit === 'function',
     plateBakerReady: typeof bakeChapterPlates === 'function',
@@ -122,7 +124,7 @@ export function bootLanternAndLensV3() {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bootLanternAndLensV3, { once: true });
+  document.addEventListener('DOMContentLoaded', bootLanternAndLens, { once: true });
 } else {
-  bootLanternAndLensV3();
+  bootLanternAndLens();
 }

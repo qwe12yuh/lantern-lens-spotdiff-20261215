@@ -17,7 +17,7 @@ export const CH16_ALPINE_CABLE_CAR_FOUNDRY = {
   roman: 'XVI',
   title: 'Alpine Cable-Car Foundry',
   subtitle: 'Glacier peaks, suspended red gondola tram, giant brass pulley wheels, and steam pressure dials.',
-  culpritId: 'clocksmith',
+  culpritId: 'glasswright',
   paletteName: P.name,
   paletteAccent: P.accent,
   timeLimit: 135,

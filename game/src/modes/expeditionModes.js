@@ -7,10 +7,10 @@ export const PLAY_MODES = Object.freeze({
     id: 'expedition',
     label: 'Expedition',
     fullTitle: 'Forger Expedition',
-    badge: '20 CHAPTERS',
+    badge: '24 CHAPTERS',
     timed: true,
     penalties: true,
-    description: 'Investigate all 20 archival plates (240 verified slips) and unmask all 6 Guild Forgers.',
+    description: 'Investigate all 24 archival plates (288 verified slips) and unmask all 6 Guild Forgers.',
   },
   rush: {
     id: 'rush',
@@ -103,7 +103,7 @@ export function computeTodayCaseSeed(dateObj = new Date()) {
 }
 
 /** Deterministically build a 3-chapter Forger Case File for any Daily Seed #1..#9999. */
-export function buildDailyCaseFromSeed(seedNum, totalChapters = 20) {
+export function buildDailyCaseFromSeed(seedNum, totalChapters = 24) {
   const seed = clampDailySeed(seedNum);
   let h = (seed ^ 0x9e3779b9) >>> 0;
   const pool = Array.from({ length: totalChapters }, (_, i) => i);

@@ -1176,20 +1176,20 @@ body {
   color: #7effbe;
 }
 
-/* 20-Chapter Exhibition Atlas (5 x 4 Grid) */
-.chapter-grid-20 {
+/* 24-Chapter Exhibition Atlas (6 x 4 Balanced Grid) */
+.chapter-grid-24 {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
 }
 
 .chapter-tile {
   min-width: 0;
-  padding: 5px 6px;
+  padding: 4px 5px;
   border-radius: 7px;
   background: #21140d;
   border: 1.1px solid rgba(212, 163, 72, 0.36);
-  border-left: 3.5px solid var(--ch-accent, #d4a348);
+  border-left: 3px solid var(--ch-accent, #d4a348);
   color: var(--parchment);
   text-align: left;
   cursor: pointer;
@@ -1238,9 +1238,9 @@ body {
 }
 
 .tile-name {
-  font-size: 10px;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
+  font-size: 9.3px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-wrap: balance;
   margin: auto 0;
   font-weight: 700;

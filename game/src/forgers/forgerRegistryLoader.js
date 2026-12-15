@@ -1,6 +1,6 @@
 // Registers all 6 Original Guild Forgers & illustrated SVG portraits into the Deduction Dossier.
 
-import { registerGuildForgers } from '../systems/sixForgersDeductionDossier.js';
+import { registerGuildForgers } from '../deduction/forgerDossier.js';
 import { FORGER_BRASS_CLOCKSMITH } from './forger01BrassClocksmith.js';
 import { FORGER_INDIGO_ALCHEMIST } from './forger02IndigoAlchemist.js';
 import { FORGER_GLASSWRIGHT } from './forger03Glasswright.js';

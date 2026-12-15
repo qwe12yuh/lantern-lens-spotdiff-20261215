@@ -1,6 +1,6 @@
 // Registers all 12 Forensic Tell Families into the Tell Registry at boot.
 
-import { registerTellFamilies } from '../systems/twelveForgeryTellFamilies.js';
+import { registerTellFamilies } from '../deduction/forensicTells.js';
 import { TELL_INVERTED_EMBLEM } from './tell01InvertedEmblem.js';
 import { TELL_COUNTERFEIT_HUE } from './tell02CounterfeitHue.js';
 import { TELL_TIMEPIECE_SLIP } from './tell03TimepieceSlip.js';

@@ -1,4 +1,6 @@
 // Sculpted carriage lantern and the matching low-oil cartouche flame.
+import { sampleWickFlameMetrics } from '../lantern/flameFlickerPhysics.js';
+
 export function drawOilFlame(ctx, x, base, height, critical = false, sway = 0) {
   ctx.save();
   ctx.translate(x, base);
@@ -27,10 +29,7 @@ export function drawOilFlame(ctx, x, base, height, critical = false, sway = 0) {
 export function drawOilLanternSpineFlame(ctx, state, timed) {
   const wick = state.wick;
   if (!wick) return;
-  const ratio = timed ? wick.oilRatio : 1;
-  const flicker = Math.sin(state.elapsed * 16) * 0.08 + Math.cos(state.elapsed * 23) * 0.05;
-  const flameScale = Math.max(0.32, wick.flameHeight + flicker);
-  const critical = timed && wick.urgencyLevel > 0;
+  const { ratio, swayX, flameScale, critical } = sampleWickFlameMetrics(wick, state.elapsed, timed);
 
   ctx.save();
   ctx.translate(640, 108);
@@ -83,6 +82,6 @@ export function drawOilLanternSpineFlame(ctx, state, timed) {
   ctx.fillRect(-11, 15, 22, 1.1);
   ctx.fillRect(-8, -9, 1, 12);
   ctx.fillRect(7, -4, 1, 10);
-  drawOilFlame(ctx, 0, 9, Math.min(21, 9 + 13 * flameScale), critical, flicker * 16);
+  drawOilFlame(ctx, 0, 9, Math.min(21, 9 + 13 * flameScale), critical, swayX * 2.2);
   ctx.restore();
 }

@@ -1,7 +1,7 @@
 // Daily Case #1–9999 Seed Selector Wiring inside the Forger's Atlas modal.
 
 import { RULES } from '../config.js';
-import { clampDailySeed } from '../systems/fourModesAnd9999DailySeeds.js';
+import { clampDailySeed } from '../modes/expeditionModes.js';
 
 export function attachDailySeedControls(engine, onRefreshAll) {
   const card = document.getElementById('atlas-card');

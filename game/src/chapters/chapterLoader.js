@@ -1,6 +1,6 @@
-// Scene Registry Loader: registers all 20 illustrated chapters (240 verified fair slips) at boot.
+// Chapter Loader: registers all 24 illustrated chapters (288 verified fair slips, 4 per Forger) at boot.
 
-import { registerChapterModules } from '../systems/twentyChaptersAnd240Slips.js';
+import { registerChapterModules } from '../atlas/chapterRegistry.js';
 import { CH01_BOOKSHOP_ATELIER } from './ch01BookshopAtelier.js';
 import { CH02_CANAL_PATISSERIE } from './ch02CanalPatisserie.js';
 import { CH03_EMERALD_CONSERVATORY } from './ch03EmeraldConservatory.js';
@@ -21,8 +21,12 @@ import { CH17_PORCELAIN_TEA_CLIPPER_CABIN } from './ch17PorcelainTeaClipperCabin
 import { CH18_AMBER_FOSSIL_CONSERVATORY } from './ch18AmberFossilConservatory.js';
 import { CH19_COPPER_TELEGRAPH_POST } from './ch19CopperTelegraphPost.js';
 import { CH20_GRAND_CARTOGRAPHER_DOME } from './ch20GrandCartographerDome.js';
+import { CH21_GILDED_BELFRY } from './ch21GildedBelfry.js';
+import { CH22_AMBERGRIS_CELLAR } from './ch22AmbergrisCellar.js';
+import { CH23_ORIGAMI_BRIDGE } from './ch23OrigamiBridge.js';
+import { CH24_ROYAL_MINT_PRESS } from './ch24RoyalMintPress.js';
 
-export const ALL_TWENTY_CHAPTERS = [
+export const ALL_CHAPTERS = [
   CH01_BOOKSHOP_ATELIER,
   CH02_CANAL_PATISSERIE,
   CH03_EMERALD_CONSERVATORY,
@@ -43,8 +47,12 @@ export const ALL_TWENTY_CHAPTERS = [
   CH18_AMBER_FOSSIL_CONSERVATORY,
   CH19_COPPER_TELEGRAPH_POST,
   CH20_GRAND_CARTOGRAPHER_DOME,
+  CH21_GILDED_BELFRY,
+  CH22_AMBERGRIS_CELLAR,
+  CH23_ORIGAMI_BRIDGE,
+  CH24_ROYAL_MINT_PRESS,
 ];
 
-export function initAllTwentyChapters() {
-  return registerChapterModules(ALL_TWENTY_CHAPTERS);
+export function initAllChapters() {
+  return registerChapterModules(ALL_CHAPTERS);
 }

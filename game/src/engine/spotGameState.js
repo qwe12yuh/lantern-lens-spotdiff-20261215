@@ -1,19 +1,6 @@
 // Master Spot-the-Difference & Forger Deduction Engine coordinating all v3 subsystems.
 
 import { createAdaptiveWickTicker } from '../audio/adaptiveTensionTicks.js';
-import { PLATE_H, PLATE_W, RULES } from '../config.js';
-import { nextLensSpectrumId } from '../systems/dualPanelLoupeAndSpectralLens.js';
-import {
-  buildDailyCaseFromSeed,
-  clampDailySeed,
-  computeTodayCaseSeed,
-  getDifficultyTier,
-  getPlayMode,
-} from '../systems/fourModesAnd9999DailySeeds.js';
-import { createOilLanternWickSystem } from '../systems/oilLanternWickAndFlameTension.js';
-import { buildPrescriptiveMissAudit } from '../systems/prescriptiveMissFeedbackAndCompass.js';
-import { createForgerDeductionDossier, getAllForgers, getForgerById } from '../systems/sixForgersDeductionDossier.js';
-import { createNarratedEvidenceLog, getTellFamily } from '../systems/twelveForgeryTellFamilies.js';
 import {
   bakeChapterPlates,
   getAllChapters,
@@ -21,7 +8,21 @@ import {
   getChapterIndexById,
   getTotalAtlasSlips,
   summarizeAtlasProgress,
-} from '../systems/twentyChaptersAnd240Slips.js';
+} from '../atlas/chapterRegistry.js';
+import { PLATE_H, PLATE_W, RULES } from '../config.js';
+import { createNarratedEvidenceLog, getTellFamily } from '../deduction/forensicTells.js';
+import { createForgerDeductionDossier, getAllForgers, getForgerById } from '../deduction/forgerDossier.js';
+import { formatDiscoveryDeductionSub } from '../deduction/verdictFormatter.js';
+import { buildPrescriptiveMissAudit } from '../feedback/missAuditCompass.js';
+import { createOilLanternWickSystem } from '../lantern/oilWickTension.js';
+import {
+  buildDailyCaseFromSeed,
+  clampDailySeed,
+  computeTodayCaseSeed,
+  getDifficultyTier,
+  getPlayMode,
+} from '../modes/expeditionModes.js';
+import { nextLensSpectrumId } from '../optics/spectralLoupe.js';
 import { computeAccuracyPercent, computeCaseStars, computeFindPoints, computeTimeBonus } from './comboAndScoring.js';
 import {
   createUndoEvidenceHistory,
@@ -260,15 +261,13 @@ export function createForgerAtlasEngine(audio) {
 
     // Eight fine glints leave the reticle and evidence number legible during the burst.
     emitDiscoverySparkles(state.sparkles, diff.x, diff.y, diff.r, 8);
+    const liveEvals = deduction.evaluateSuspects();
     state.callouts.push({
       x: diff.x,
       y: diff.y,
       panel,
       title: diff.caption || diff.name,
-      sub:
-        state.streak >= 2
-          ? `+${points} · STREAK ×${state.streak} · ${tell.shortLabel.toUpperCase()}`
-          : `+${points} · #${orderNum} · ${tell.shortLabel.toUpperCase()}`,
+      sub: formatDiscoveryDeductionSub(points, state.streak, orderNum, tell, liveEvals),
       age: 0,
       life: 2.9,
     });

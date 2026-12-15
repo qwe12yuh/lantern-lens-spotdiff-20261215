@@ -1,4 +1,4 @@
-// Twenty distinct atmospheric color palettes and volumetric light-beam/glow helpers.
+// Twenty-four distinct atmospheric color palettes and volumetric light-beam/glow helpers.
 
 import { createRng } from './paperAndBrushKit.js';
 
@@ -23,6 +23,10 @@ export const CHAPTER_PALETTES = Object.freeze({
   amberFossil: { name: 'Honey Resin & Moss', accent: '#f0b23c', ink: '#241a10', vignette: 'rgba(26,16,6,0.26)' },
   telegraphPost: { name: 'Verdigris Copper & Spark', accent: '#52e0c4', ink: '#1b2126', vignette: 'rgba(14,18,24,0.30)' },
   cartographerDome: { name: 'Gilded Celestial Vault', accent: '#ffd466', ink: '#181a2c', vignette: 'rgba(10,10,24,0.32)' },
+  gildedBelfry: { name: 'Gilded Bronze Belfry', accent: '#f2bf4e', ink: '#241810', vignette: 'rgba(26,15,7,0.30)' },
+  ambergrisCellar: { name: 'Ambergris Indigo Cellar', accent: '#a882f5', ink: '#1a162b', vignette: 'rgba(14,10,28,0.34)' },
+  origamiBridge: { name: 'Moonlit Paper Indigo', accent: '#f08065', ink: '#181c2e', vignette: 'rgba(12,12,26,0.30)' },
+  royalMint: { name: 'Royal Emerald Bullion', accent: '#4fd99f', ink: '#16241d', vignette: 'rgba(10,24,18,0.28)' },
 });
 
 export function drawWarmGlow(ctx, x, y, r, inner = 'rgba(255,224,140,0.55)', mid = 'rgba(255,190,85,0.16)') {

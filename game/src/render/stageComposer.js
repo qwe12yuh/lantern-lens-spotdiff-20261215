@@ -2,7 +2,7 @@
 // burning oil-lantern spine flame, shutter-blink aperture, hint compass, spectral loupe & urgency vignette.
 
 import { LEFT_PANEL, RIGHT_PANEL, RULES, STAGE_H, STAGE_W } from '../config.js';
-import { drawDualPanelSpectralLoupe } from '../systems/dualPanelLoupeAndSpectralLens.js';
+import { drawDualPanelSpectralLoupe } from '../optics/spectralLoupe.js';
 
 const stageLayers = {
   drawFolioFrameChrome: null,

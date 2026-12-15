@@ -1,7 +1,7 @@
 // Prescriptive Miss-Audit Feedback & Directional Warm Compass Pull toward nearest unfound anomaly.
 
 import { PLATE_H, PLATE_W } from '../config.js';
-import { getTellFamily } from './twelveForgeryTellFamilies.js';
+import { getTellFamily } from '../deduction/forensicTells.js';
 
 const COMPASS_POINTS = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
 
