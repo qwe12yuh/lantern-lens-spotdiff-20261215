@@ -6,13 +6,13 @@ export function createArchivistAudioSynth() {
   let muted = false;
   let waveforms = null;
 
-  function ensure() {
+  const ensure = () => {
     if (muted) return null;
     if (!ctx && typeof window !== 'undefined') {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
         try {
-          ctx = new AC();
+          ctx = new AudioCtx();
         } catch {
           ctx = null;
         }
@@ -20,9 +20,9 @@ export function createArchivistAudioSynth() {
     }
     if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
-  }
+  };
 
-  function tone(freq, dur, type = 'sine', peak = 0.13, delay = 0, slideTo = null) {
+  const tone = (freq, dur, type = 'sine', peak = 0.13, delay = 0, slideTo = null) => {
     const ac = ensure();
     if (!ac) return;
     const now = ac.currentTime + delay;

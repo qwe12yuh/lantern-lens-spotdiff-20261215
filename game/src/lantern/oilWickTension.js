@@ -1,8 +1,11 @@
 // Active Oil-Lantern Wick & Flame Tension System: live oil level, wick flare, soot puffs & urgency glow.
 
-import { RULES } from '../config.js';
+const defaultWickRules = Object.freeze({
+  urgencyThresholdSec: 25,
+  streakOilRefillSec: 3,
+});
 
-export function createOilLanternWickSystem() {
+export function createOilLanternWickSystem(rules = defaultWickRules) {
   const wick = {
     litCount: 0,
     maxCount: 12,
@@ -18,14 +21,14 @@ export function createOilLanternWickSystem() {
     sootPuffs: [],
   };
 
-  function getStreakTitle(streak) {
+  const getStreakTitle = (streak) => {
     if (streak >= 8) return `×${streak} GRAND ARCHIVIST · +3s OIL!`;
     if (streak >= 5) return `×${streak} EAGLE LENS · WICK BRIGHT!`;
     if (streak >= 3) return `×${streak} KEEN EYE · +3s OIL!`;
     return `×${streak} SHARP SPOT!`;
   }
 
-  function reset(maxCount = 12) {
+  const reset = (maxCount = 12) => {
     wick.litCount = 0;
     wick.maxCount = maxCount;
     wick.oilRatio = 1.0;
@@ -38,10 +41,10 @@ export function createOilLanternWickSystem() {
     wick.wickTrimBonusCount = 0;
     wick.comboToast = null;
     wick.sootPuffs = [];
-  }
+  };
 
   /** Relight a brass lantern pip, brighten flame warmth, and restore wick oil on 3-streak milestones. */
-  function onSlipFound(litCount, streak, timedMode) {
+  const onSlipFound = (litCount, streak, timedMode) => {
     wick.litCount = litCount;
     wick.targetWarmth = Math.min(1, 0.18 + (litCount / Math.max(1, wick.maxCount)) * 0.82);
     wick.flareFlash = 1.0;
@@ -49,7 +52,7 @@ export function createOilLanternWickSystem() {
 
     let restoredOilSec = 0;
     if (timedMode && streak > 0 && streak % 3 === 0) {
-      restoredOilSec = RULES.streakOilRefillSec;
+      restoredOilSec = rules.streakOilRefillSec;
       wick.wickTrimBonusCount += 1;
     }
 
@@ -65,7 +68,7 @@ export function createOilLanternWickSystem() {
   }
 
   /** Misclick dims the lantern flame briefly and puffs dark soot smoke across the wick. */
-  function onSootMisclick(plateX, plateY, panel) {
+  const onSootMisclick = (plateX, plateY, panel) => {
     wick.sootFlash = 0.95;
     wick.comboToast = null;
     for (let i = 0; i < 10; i++) {
@@ -84,11 +87,11 @@ export function createOilLanternWickSystem() {
     }
   }
 
-  function step(dt, timeLeft, timeLimit, timed) {
+  const step = (dt, timeLeft, timeLimit, timed) => {
     wick.oilRatio = timed ? Math.max(0, Math.min(1, timeLeft / Math.max(1, timeLimit))) : 1.0;
     wick.urgencyLevel =
-      timed && timeLeft <= RULES.urgencyThresholdSec
-        ? Math.min(1, (RULES.urgencyThresholdSec - timeLeft) / RULES.urgencyThresholdSec + 0.25)
+      timed && timeLeft <= rules.urgencyThresholdSec
+        ? Math.min(1, (rules.urgencyThresholdSec - timeLeft) / rules.urgencyThresholdSec + 0.25)
         : 0;
 
     const targetFlame = timed ? Math.max(0.22, 0.35 + wick.oilRatio * 0.65 - wick.sootFlash * 0.3 + wick.flareFlash * 0.22) : 0.92;

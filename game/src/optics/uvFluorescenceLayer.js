@@ -5,7 +5,7 @@
 import { getTellFamily } from '../deduction/forensicTells.js';
 
 /** Draw fine deterministic archival paper-fiber streaks visible under 365nm UV illumination. */
-function drawArchivalUvFibers(ctx, cx, cy, radius, px, py, zoom, isVariantPlate) {
+const drawArchivalUvFibers = (ctx, cx, cy, radius, px, py, zoom, isVariantPlate) => {
   ctx.save();
   ctx.strokeStyle = isVariantPlate ? 'rgba(130, 245, 255, 0.14)' : 'rgba(176, 152, 255, 0.13)';
   ctx.lineWidth = 0.9;
@@ -69,48 +69,58 @@ export function renderUvFluorescencePass(ctx, opts) {
       const mr = Math.min(radius * 0.88, d.r * zoom * 0.64);
       const tell = getTellFamily(d.tell);
 
-      // Luminous cyan-violet fluorescent reagent wash over forged brushstrokes
-      const fluo = ctx.createRadialGradient(mx, my, 4, mx, my, mr * 1.25);
-      fluo.addColorStop(0, 'rgba(92, 255, 236, 0.34)');
-      fluo.addColorStop(0.55, 'rgba(138, 118, 255, 0.18)');
+      // Luminous cyan-violet fluorescent reagent wash over forged brushstrokes (crisp even at thumbnail scale!)
+      const fluo = ctx.createRadialGradient(mx, my, 4, mx, my, mr * 1.28);
+      fluo.addColorStop(0, 'rgba(84, 255, 240, 0.44)');
+      fluo.addColorStop(0.55, 'rgba(138, 120, 255, 0.24)');
       fluo.addColorStop(1, 'rgba(116, 78, 235, 0)');
       ctx.fillStyle = fluo;
       ctx.beginPath();
-      ctx.arc(mx, my, mr * 1.25, 0, Math.PI * 2);
+      ctx.arc(mx, my, mr * 1.28, 0, Math.PI * 2);
       ctx.fill();
 
-      // Glowing fluorescent brushwork contour arcs around forged slip
-      ctx.strokeStyle = 'rgba(110, 255, 240, 0.82)';
-      ctx.lineWidth = 1.8;
-      ctx.setLineDash([9, 5, 3, 5]);
+      // Double-glowing cyan-violet fluorescent brushwork contour arcs around forged slip
+      ctx.save();
+      ctx.shadowColor = 'rgba(72, 255, 244, 0.92)';
+      ctx.shadowBlur = 9;
+      ctx.strokeStyle = 'rgba(128, 255, 246, 0.96)';
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([10, 5, 3, 5]);
       ctx.beginPath();
       ctx.arc(mx, my, mr, -0.4, Math.PI * 1.65);
       ctx.stroke();
       ctx.setLineDash([]);
+      // Secondary inner reagent arc
+      ctx.strokeStyle = 'rgba(210, 174, 255, 0.78)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.arc(mx, my, mr * 0.84, 0.5, Math.PI * 1.4);
+      ctx.stroke();
+      ctx.restore();
 
-      // Micro fluorescent pigment dust dots along contour
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2 + 0.35;
-        const sx = mx + Math.cos(a) * (mr * 0.82);
-        const sy = my + Math.sin(a) * (mr * 0.82);
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(130, 255, 244, 0.85)' : 'rgba(216, 178, 255, 0.78)';
+      // Crisp luminous fluorescent pigment micro-speckles along forged contour
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + 0.28;
+        const sx = mx + Math.cos(a) * (mr * 0.86);
+        const sy = my + Math.sin(a) * (mr * 0.86);
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(148, 255, 248, 0.96)' : 'rgba(228, 194, 255, 0.9)';
         ctx.beginPath();
-        ctx.arc(sx, sy, 1.75, 0, Math.PI * 2);
+        ctx.arc(sx, sy, i % 2 === 0 ? 2.2 : 1.7, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Faint UV watermark Tell tag inside bottom edge of forged region
+      // High-contrast UV watermark Tell badge inside bottom edge of forged region
       const tagY = Math.min(cy + radius - 14, my + mr * 0.76);
-      const tagX = Math.max(cx - radius + 34, Math.min(cx + radius - 34, mx));
-      ctx.fillStyle = 'rgba(20, 14, 48, 0.82)';
-      ctx.strokeStyle = 'rgba(116, 252, 242, 0.75)';
-      ctx.lineWidth = 1;
+      const tagX = Math.max(cx - radius + 36, Math.min(cx + radius - 36, mx));
+      ctx.fillStyle = 'rgba(14, 10, 38, 0.92)';
+      ctx.strokeStyle = 'rgba(118, 255, 246, 0.95)';
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.roundRect(tagX - 38, tagY - 7.5, 76, 15, 4);
+      ctx.roundRect(tagX - 38, tagY - 8, 76, 16, 4);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#9cfcff';
-      ctx.font = '800 8.5px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = '#b4ffff';
+      ctx.font = '900 8.8px ui-monospace, Menlo, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`UV · ${tell.code}`, tagX, tagY + 0.5);

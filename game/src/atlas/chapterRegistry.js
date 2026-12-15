@@ -1,8 +1,5 @@
 // 24-Chapter Atlas & 288-Slip Registry: manages chapter progression, 2x deterministic baking & culprit links.
 
-import { PLATE_H, PLATE_SUPERSAMPLE, PLATE_W } from '../config.js';
-import { computeAtlasSummary } from './atlasStats.js';
-
 const registeredChapters = [];
 const plateCache = new Map();
 
@@ -48,21 +45,34 @@ export function getChapterById(id) {
 
 /** Summarize chapter statistics across all 24 plates for Atlas HUD & completion plaques. */
 export function summarizeAtlasProgress(atlasFoundByChapter, clearedChapters, unmaskedChapters) {
-  return computeAtlasSummary(registeredChapters, atlasFoundByChapter, clearedChapters, unmaskedChapters);
+  let foundSlips = 0;
+  let totalSlips = 0;
+  for (const ch of registeredChapters) {
+    totalSlips += ch.diffs.length;
+    foundSlips += atlasFoundByChapter.get(ch.id)?.size ?? 0;
+  }
+  return {
+    foundSlips,
+    totalSlips,
+    clearedCount: clearedChapters.size,
+    unmaskedCount: unmaskedChapters.size,
+    chapterCount: registeredChapters.length,
+    percent: totalSlips > 0 ? Math.round((foundSlips / totalSlips) * 100) : 0,
+  };
 }
 
 /**
  * Bake deterministic 2x supersampled Left (Original) and Right (Suspected Forgery) plates.
  * Uses willReadFrequently CPU rasterization so unchanged pixels remain 100% bit-identical.
  */
-export function bakeChapterPlates(chapter, scale = PLATE_SUPERSAMPLE) {
+export function bakeChapterPlates(chapter, scale = 2, plateW = 600, plateH = 564) {
   const key = `${chapter.id}@${scale}`;
   if (plateCache.has(key)) return plateCache.get(key);
 
   const renderPlate = (isVariant) => {
     const canvas = document.createElement('canvas');
-    canvas.width = PLATE_W * scale;
-    canvas.height = PLATE_H * scale;
+    canvas.width = plateW * scale;
+    canvas.height = plateH * scale;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.save();
     ctx.scale(scale, scale);

@@ -138,7 +138,14 @@ export function renderExhibitionStage(ctx, engine) {
       drawKeyboardCrosshair(ctx, RIGHT_PANEL, state.keyboardCursor, state.elapsed);
     }
     if (engine.isLoupeVisible()) {
-      drawDualPanelSpectralLoupe(ctx, state);
+      drawDualPanelSpectralLoupe(ctx, state, {
+        leftPanel: LEFT_PANEL,
+        rightPanel: RIGHT_PANEL,
+        plateW: LEFT_PANEL.w,
+        plateH: LEFT_PANEL.h,
+        radius: RULES.loupeRadius,
+        zoom: RULES.loupeZoom,
+      });
     }
   }
 

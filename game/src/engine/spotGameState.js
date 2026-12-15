@@ -1,13 +1,13 @@
 // Master Spot-the-Difference & Forger Deduction Engine coordinating all v3 subsystems.
 
 import { createAdaptiveWickTicker } from '../audio/adaptiveTensionTicks.js';
+import { computeAtlasSummary } from '../atlas/atlasStats.js';
 import {
   bakeChapterPlates,
   getAllChapters,
   getChapterByIndex,
   getChapterIndexById,
   getTotalAtlasSlips,
-  summarizeAtlasProgress,
 } from '../atlas/chapterRegistry.js';
 import { PLATE_H, PLATE_W, RULES } from '../config.js';
 import { createNarratedEvidenceLog, getTellFamily } from '../deduction/forensicTells.js';
@@ -39,8 +39,8 @@ export function createForgerAtlasEngine(audio) {
   const chapterStars = new Map();
   const clearedChapters = new Set();
   const discoveryLog = createNarratedEvidenceLog();
-  const wickSystem = createOilLanternWickSystem();
-  const deduction = createForgerDeductionDossier();
+  const wickSystem = createOilLanternWickSystem(RULES);
+  const deduction = createForgerDeductionDossier(RULES);
   const undoHistory = createUndoEvidenceHistory();
   const wickTicker = createAdaptiveWickTicker(audio);
 
@@ -187,7 +187,7 @@ export function createForgerAtlasEngine(audio) {
   }
 
   function getAtlasSummary() {
-    return summarizeAtlasProgress(state.atlasFoundByChapter, state.clearedChapters, deduction.state.unmaskedChapters);
+    return computeAtlasSummary(getAllChapters(), state.atlasFoundByChapter, state.clearedChapters, deduction.state.unmaskedChapters);
   }
 
   function isLoupeVisible() {

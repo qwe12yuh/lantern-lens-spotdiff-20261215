@@ -1,11 +1,10 @@
 // Prescriptive Miss-Audit Feedback & Directional Warm Compass Pull toward nearest unfound anomaly.
 
-import { PLATE_H, PLATE_W } from '../config.js';
 import { getTellFamily } from '../deduction/forensicTells.js';
 
-const COMPASS_POINTS = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
+const compassPoints = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
 
-export function computeCompassBearing(fromX, fromY, toX, toY) {
+const computeCompassBearing = (fromX, fromY, toX, toY) => {
   const dx = toX - fromX;
   const dy = toY - fromY;
   const dist = Math.hypot(dx, dy);
@@ -16,22 +15,22 @@ export function computeCompassBearing(fromX, fromY, toX, toY) {
     dy,
     dist: Math.round(dist),
     angle,
-    cardinal: COMPASS_POINTS[octant],
+    cardinal: compassPoints[octant],
   };
-}
+};
 
-export function describeQuadrant(x, y) {
-  const vert = y < PLATE_H * 0.36 ? 'upper' : y > PLATE_H * 0.66 ? 'lower' : 'mid';
-  const horiz = x < PLATE_W * 0.34 ? 'left' : x > PLATE_W * 0.66 ? 'right' : 'center';
+const describeQuadrant = (x, y, plateW = 600, plateH = 564) => {
+  const vert = y < plateH * 0.36 ? 'upper' : y > plateH * 0.66 ? 'lower' : 'mid';
+  const horiz = x < plateW * 0.34 ? 'left' : x > plateW * 0.66 ? 'right' : 'center';
   return `${vert}-${horiz}`;
-}
+};
 
 /**
  * Generate a fair, helpful Prescriptive Miss-Audit when the player clicks a false spot:
  * explains WHY the spot matched across both plates + provides a subtle directional compass bearing
  * toward the nearest unfound slip without giving away the exact object!
  */
-export function buildPrescriptiveMissAudit(clickX, clickY, panel, chapter, foundIds, penaltySec) {
+export function buildPrescriptiveMissAudit(clickX, clickY, panel, chapter, foundIds, penaltySec, plateW = 600, plateH = 564) {
   const unfound = chapter.diffs.filter((d) => !foundIds.has(d.id));
   if (unfound.length === 0) return null;
 
@@ -46,8 +45,8 @@ export function buildPrescriptiveMissAudit(clickX, clickY, panel, chapter, found
   }
 
   const bearing = computeCompassBearing(clickX, clickY, nearest.x, nearest.y);
-  const targetQuad = describeQuadrant(nearest.x, nearest.y);
-  const clickQuad = describeQuadrant(clickX, clickY);
+  const targetQuad = describeQuadrant(nearest.x, nearest.y, plateW, plateH);
+  const clickQuad = describeQuadrant(clickX, clickY, plateW, plateH);
   const tell = getTellFamily(nearest.tell);
 
   const proximityNote =

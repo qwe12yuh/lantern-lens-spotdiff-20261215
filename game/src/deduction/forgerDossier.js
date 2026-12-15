@@ -1,6 +1,10 @@
 // 6-Guild-Forgers Deduction Dossier: live Tell-matching, suspect elimination & Accuse Verdict loop.
 
-import { RULES } from '../config.js';
+const defaultVerdictRules = Object.freeze({
+  boldAccusationBonus: 450,
+  caseClosedBonus: 300,
+  wrongAccusationPenaltySec: 12,
+});
 
 const guildForgers = [];
 
@@ -24,7 +28,7 @@ export function getForgerById(id) {
  * automatically eliminates incompatible suspects once decisive evidence emerges,
  * and adjudicates mid-plate or post-plate Accusation verdicts.
  */
-export function createForgerDeductionDossier() {
+export function createForgerDeductionDossier(rules = defaultVerdictRules) {
   const dossier = {
     chapterId: null,
     trueCulpritId: null,
@@ -117,7 +121,7 @@ export function createForgerDeductionDossier() {
     if (forgerId === dossier.trueCulpritId) {
       dossier.verdictStatus = 'unmasked';
       dossier.boldAccusation = remainingSlips > 0;
-      dossier.verdictBonus = remainingSlips > 0 ? RULES.boldAccusationBonus : RULES.caseClosedBonus;
+      dossier.verdictBonus = remainingSlips > 0 ? rules.boldAccusationBonus : rules.caseClosedBonus;
       dossier.unmaskedChapters.add(dossier.chapterId);
       dossier.forgerUnmaskCounts.set(forgerId, (dossier.forgerUnmaskCounts.get(forgerId) || 0) + 1);
       return { correct: true, bold: dossier.boldAccusation, bonus: dossier.verdictBonus, forger: target };
@@ -127,7 +131,7 @@ export function createForgerDeductionDossier() {
     dossier.wrongAccusations += 1;
     return {
       correct: false,
-      penaltySec: RULES.wrongAccusationPenaltySec,
+      penaltySec: rules.wrongAccusationPenaltySec,
       forger: target,
       trueForger: getForgerById(dossier.trueCulpritId),
     };

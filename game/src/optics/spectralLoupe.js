@@ -1,9 +1,17 @@
 // Synchronized 2.4x Dual-Panel Brass Loupe with 3 Optical Spectral Modes (Daylight / Oil-Lamp / 365nm UV Prism)
 // plus Shutter-Blink Quick Compare (B key).
 
-import { LEFT_PANEL, PLATE_H, PLATE_W, RIGHT_PANEL, RULES } from '../config.js';
-import { renderOilRakingLightPass } from './rakingLightFilter.js';
 import { renderUvFluorescencePass } from './uvFluorescenceLayer.js';
+import { renderOilRakingLightPass } from './rakingLightFilter.js';
+
+const defaultLoupeLayout = Object.freeze({
+  leftPanel: { x: 24, y: 19, w: 600, h: 564 },
+  rightPanel: { x: 656, y: 19, w: 600, h: 564 },
+  plateW: 600,
+  plateH: 564,
+  radius: 76,
+  zoom: 2.4,
+});
 
 export const LENS_SPECTRUMS = Object.freeze({
   daylight: {
@@ -56,15 +64,15 @@ export function nextLensSpectrumId(currentId) {
 }
 
 /** Draw the synchronized 2.4x Dual-Panel Optical Magnifier across BOTH Plate A and Plate B. */
-export function drawDualPanelSpectralLoupe(ctx, state) {
+export function drawDualPanelSpectralLoupe(ctx, state, layout = defaultLoupeLayout) {
   const { plates, pointer } = state;
   if (!plates) return;
 
   const lens = getLensSpectrum(state.lensMode);
-  const px = Math.max(10, Math.min(PLATE_W - 10, pointer.plateX));
-  const py = Math.max(10, Math.min(PLATE_H - 10, pointer.plateY));
-  const radius = RULES.loupeRadius;
-  const zoom = RULES.loupeZoom;
+  const px = Math.max(10, Math.min(layout.plateW - 10, pointer.plateX));
+  const py = Math.max(10, Math.min(layout.plateH - 10, pointer.plateY));
+  const radius = layout.radius;
+  const zoom = layout.zoom;
   const scale = plates.scale || 2;
 
   const renderSingleLens = (panel, plateCanvas, sideTag, isVariantPlate) => {
@@ -247,6 +255,6 @@ export function drawDualPanelSpectralLoupe(ctx, state) {
     ctx.restore();
   };
 
-  renderSingleLens(LEFT_PANEL, plates.left, 'A', false);
-  renderSingleLens(RIGHT_PANEL, plates.right, 'B', true);
+  renderSingleLens(layout.leftPanel, plates.left, 'A', false);
+  renderSingleLens(layout.rightPanel, plates.right, 'B', true);
 }
