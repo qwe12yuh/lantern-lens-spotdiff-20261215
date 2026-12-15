@@ -1,18 +1,17 @@
-// Core layout geometry, scoring rules, and visual tokens for Lantern & Lens.
+// Core viewport geometry, twin exhibition plate metrics, and global tokens for Lantern & Lens v2.
 
 export const VIEWPORT_W = 1280;
 export const VIEWPORT_H = 720;
 export const STAGE_W = 1280;
-export const STAGE_H = 632;
+export const STAGE_H = 618;
 
-// Twin storybook plate geometry (occupies >76% of the 1280x720 viewport in pure art)
 export const PLATE_W = 600;
-export const PLATE_H = 588;
+export const PLATE_H = 578;
 export const PLATE_SUPERSAMPLE = 2;
 
 export const LEFT_PANEL = Object.freeze({
   x: 24,
-  y: 22,
+  y: 20,
   w: PLATE_W,
   h: PLATE_H,
   label: 'PLATE A · ORIGINAL',
@@ -20,7 +19,7 @@ export const LEFT_PANEL = Object.freeze({
 
 export const RIGHT_PANEL = Object.freeze({
   x: 656,
-  y: 22,
+  y: 20,
   w: PLATE_W,
   h: PLATE_H,
   label: 'PLATE B · VARIANT',
@@ -29,30 +28,31 @@ export const RIGHT_PANEL = Object.freeze({
 export const RULES = Object.freeze({
   baseFindPoints: 150,
   streakStepPoints: 50,
-  maxStreakBonus: 350,
-  wrongClickPenaltySec: 5,
-  hintsPerChapter: 3,
-  hintDurationSec: 6.5,
-  warningThresholdSec: 40,
-  urgencyThresholdSec: 25,
+  maxStreakBonus: 400,
+  hintDurationSec: 7.0,
+  warningThresholdSec: 38,
+  urgencyThresholdSec: 24,
   timeBonusPerSec: 10,
-  perfectAccuracyBonus: 300,
-  loupeRadius: 72,
-  loupeZoom: 2.25,
-  keyboardCursorSpeed: 310,
+  perfectAccuracyBonus: 350,
+  loupeRadius: 74,
+  loupeZoom: 2.4,
+  keyboardCursorSpeed: 320,
+  rushDurationSec: 90,
+  rushClearBonusSec: 12,
 });
 
 export const PALETTE = Object.freeze({
-  walnutDark: '#1a110b',
-  walnutMid: '#2f1f14',
-  walnutLight: '#493121',
-  brassLight: '#f6d88c',
-  brassMid: '#c89b47',
-  brassDark: '#6f4e1c',
-  markerGold: '#ffd96e',
-  markerEmerald: '#4ce39e',
-  hintGold: '#ffca52',
-  missRed: '#ef4c43',
-  inkWarm: '#2a1d17',
-  inkSlate: '#1c2330',
+  walnutDark: '#160e09',
+  walnutMid: '#2c1c12',
+  walnutWarm: '#452c1c',
+  brassLight: '#f8dc92',
+  brassMid: '#c99b44',
+  brassDark: '#6e4c1a',
+  markerGold: '#ffd866',
+  markerEmerald: '#4be39d',
+  hintGold: '#ffca4d',
+  missRed: '#ee4c42',
+  inkWarm: '#291b14',
+  inkSlate: '#1a2130',
+  inkForest: '#182b20',
 });

@@ -9,28 +9,29 @@
 <body>
   <div id="viewport-shell" class="viewport-shell">
     <div id="stage-frame" class="stage-frame">
-      <!-- Top Museum Brass & Walnut HUD Bar -->
+      <!-- Top Museum Brass & Walnut HUD Bar (54px) -->
       <header id="top-hud" class="top-hud">
         <div class="hud-left">
-          <button id="btn-atlas" class="brass-pill brand-btn" type="button" title="Open Chapter Atlas (Tab)">
+          <button id="btn-atlas" class="brand-btn" type="button" title="Open 12-Chapter Expedition Atlas & 4 Modes (Tab)">
             <span class="emblem-lantern" aria-hidden="true">◈</span>
             <span class="brand-text">
-              <span class="brand-title">LANTERN &amp; LENS</span>
-              <span id="hud-chapter" class="brand-chapter">I · Sunlit Bookshop Mezzanine</span>
+              <span class="brand-row">
+                <span class="brand-title">LANTERN &amp; LENS</span>
+                <span id="hud-mode-pill" class="mode-tag">EXPEDITION · 12 CH · 4 MODES</span>
+              </span>
+              <span id="hud-chapter" class="brand-chapter">I · Bookshop &amp; Apothecary Atelier</span>
             </span>
           </button>
         </div>
 
         <div class="hud-center">
           <div id="remaining-badge" class="remaining-badge" aria-live="polite">
-            <span id="hud-counter-text" class="counter-text">0 / 6 FOUND · 6 REMAINING</span>
-            <span id="hud-pips" class="jewel-pips" aria-hidden="true"></span>
+            <span id="hud-counter-text" class="counter-text">0 / 10 FOUND · 10 REMAINING</span>
+            <span id="hud-lantern-pips" class="lantern-pips" aria-hidden="true"></span>
           </div>
           <div id="timer-wrap" class="timer-wrap">
-            <div class="timer-track">
-              <div id="timer-fill" class="timer-fill"></div>
-            </div>
-            <span id="hud-timer" class="timer-readout">1:45</span>
+            <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+            <span id="hud-timer" class="timer-readout">1:55</span>
           </div>
         </div>
 
@@ -39,52 +40,68 @@
             <span id="hud-score" class="score-value">0</span>
             <span id="hud-streak" class="streak-pill">STREAK ×1</span>
           </div>
-          <button id="btn-hint" class="brass-btn hint-btn" type="button" title="Hint Compass (H)">
+          <button id="btn-hint" class="brass-btn" type="button" title="Hint Compass Pulse (H)">
             <span class="btn-icon" aria-hidden="true">✦</span>
             <span>HINT</span>
             <span id="hud-hints" class="btn-badge">3</span>
           </button>
-          <button id="btn-loupe" class="brass-btn loupe-btn" type="button" title="Dual-Panel Magnifying Loupe (L or Right-Click)">
+          <button id="btn-loupe" class="brass-btn" type="button" title="Live 2.4× Dual-Panel Loupe (L or Right-Click)">
             <span class="btn-icon" aria-hidden="true">◎</span>
             <span>LOUPE</span>
           </button>
+          <button id="btn-pause" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause">❚❚</button>
           <button id="btn-audio" class="icon-btn" type="button" title="Toggle Audio (M)" aria-label="Toggle Audio">♪</button>
-          <button id="btn-restart" class="icon-btn" type="button" title="Restart Chapter (R)" aria-label="Restart Chapter">↻</button>
+          <button id="btn-restart" class="icon-btn" type="button" title="Restart Chapter (R)" aria-label="Restart">↻</button>
         </div>
       </header>
 
-      <!-- Main Twin-Panel Canvas Stage (1280 x 632) -->
+      <!-- Main Twin-Panel Canvas Stage (1280 × 618) -->
       <main id="canvas-stage" class="canvas-stage">
-        <canvas id="game-canvas" width="1280" height="632" tabindex="0" aria-label="Lantern and Lens twin illustration panels"></canvas>
+        <canvas id="game-canvas" width="1280" height="618" tabindex="0" aria-label="Lantern and Lens twin illustration plates"></canvas>
 
-        <!-- Chapter Complete / Time Up / Atlas Modal Overlay -->
+        <!-- Dual-Column Chapter Complete & 12-Chapter Expedition Atlas Modal -->
         <section id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
           <div class="modal-card">
-            <div class="modal-ornament">❖ ─── ◈ ─── ❖</div>
-            <p id="modal-eyebrow" class="modal-eyebrow">CHAPTER I CLEARED</p>
-            <h2 id="modal-title" class="modal-title">Sunlit Bookshop Mezzanine</h2>
-            <p id="modal-subtitle" class="modal-subtitle">Every hidden detail catalogued in the Atlas.</p>
+            <div class="modal-cols">
+              <div class="modal-col-left">
+                <div class="modal-ornament">❖ ─── ◈ ─── ❖</div>
+                <p id="modal-eyebrow" class="modal-eyebrow">CHAPTER CLEARED</p>
+                <h2 id="modal-title" class="modal-title">Canal-Side Patisserie</h2>
+                <p id="modal-subtitle" class="modal-subtitle">Every variation catalogued across both plates.</p>
+                <div id="modal-stars" class="modal-stars">★★★ 3-STAR RATING</div>
+                <div id="modal-stats" class="modal-stats"></div>
+                <div id="modal-recap" class="modal-recap"></div>
+                <div id="modal-actions" class="modal-actions"></div>
+              </div>
 
-            <div id="modal-stats" class="modal-stats"></div>
-            <div id="modal-atlas-grid" class="atlas-grid hidden"></div>
+              <div class="modal-col-right">
+                <div class="panel-heading">
+                  <span>4 PLAYABLE MODES</span>
+                  <span id="modal-difficulties" class="tier-strip"></span>
+                </div>
+                <div id="modal-modes" class="mode-strip"></div>
 
-            <div id="modal-actions" class="modal-actions"></div>
+                <div class="panel-heading atlas-heading">
+                  <span>12-CHAPTER EXPEDITION ATLAS</span>
+                  <span>120 WONDERS</span>
+                </div>
+                <div id="modal-atlas-grid" class="atlas-grid"></div>
+              </div>
+            </div>
           </div>
         </section>
       </main>
 
-      <!-- Bottom Engraved Status & Chapter Ribbon -->
+      <!-- Bottom Narrated Discovery Log & 12-Chapter Ribbon (48px) -->
       <footer id="bottom-ribbon" class="bottom-ribbon">
-        <div class="ribbon-left">
-          <span id="hud-atlas-progress" class="atlas-progress">ATLAS: 0 / 40 WONDERS</span>
-          <span class="ribbon-sep">·</span>
-          <span id="hud-last-find" class="last-find">Inspect both plates closely — click either side to mark a difference.</span>
+        <div class="ribbon-top">
+          <span id="hud-atlas-progress" class="atlas-progress">ATLAS: 0 / 120 WONDERS</span>
+          <span class="ribbon-sep">│</span>
+          <div id="hud-log-strip" class="log-strip" aria-live="polite"></div>
         </div>
-        <div class="ribbon-center">
-          <nav id="chapter-tabs" class="chapter-tabs" aria-label="Chapters"></nav>
-        </div>
-        <div class="ribbon-right">
-          <span class="controls-hint">Click / Space · Right-Click or L: Loupe · H: Hint · Arrows: Cursor</span>
+        <div class="ribbon-bottom">
+          <nav id="chapter-tabs" class="chapter-tabs" aria-label="12 Chapters"></nav>
+          <span class="controls-hint">Click / Space · Right-Click or L: 2.4× Loupe · H: Hint · P: Pause · Tab: Atlas</span>
         </div>
       </footer>
     </div>

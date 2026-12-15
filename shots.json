@@ -2,11 +2,11 @@
   "width": 1280,
   "height": 720,
   "quality": 90,
-  "maxBytes": 225280,
+  "maxBytes": 235520,
   "shots": [
-    { "name": "1-cover-bookshop.jpg", "url": "/?shot=cover" },
-    { "name": "2-conservatory-hint.jpg", "url": "/?shot=hint" },
-    { "name": "3-cartographer-urgency.jpg", "url": "/?shot=urgency" },
-    { "name": "4-chapter-complete.jpg", "url": "/?shot=complete" }
+    { "name": "1-cover-atelier.jpg", "url": "/?shot=cover" },
+    { "name": "2-conservatory-loupe.jpg", "url": "/?shot=loupe" },
+    { "name": "3-observatory-pressure.jpg", "url": "/?shot=pressure" },
+    { "name": "4-atlas-complete.jpg", "url": "/?shot=complete" }
   ]
 }

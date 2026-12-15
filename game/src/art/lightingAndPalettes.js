@@ -1,0 +1,68 @@
+// Twelve distinct atmospheric color palettes and volumetric light-beam/glow helpers.
+
+export const CHAPTER_PALETTES = Object.freeze({
+  atelier: { name: 'Warm Amber Mahogany', accent: '#f0b857', ink: '#291b14', vignette: 'rgba(26,14,7,0.28)' },
+  patisserie: { name: 'Venetian Ochre & Turquoise', accent: '#e57e5e', ink: '#2b1d16', vignette: 'rgba(28,17,10,0.22)' },
+  conservatory: { name: 'Emerald Sunlit Glass', accent: '#48c48d', ink: '#182b20', vignette: 'rgba(16,36,25,0.20)' },
+  observatory: { name: 'Velvet Midnight Indigo', accent: '#8ca8f5', ink: '#171e30', vignette: 'rgba(8,10,24,0.34)' },
+  nightMarket: { name: 'Crimson Lantern Dusk', accent: '#f26252', ink: '#1f1520', vignette: 'rgba(22,8,16,0.32)' },
+  harbor: { name: 'Golden Dawn Cobalt', accent: '#f5a962', ink: '#1d2534', vignette: 'rgba(18,24,38,0.24)' },
+  alchemist: { name: 'Amethyst Candlelight', accent: '#b77ef2', ink: '#1e1629', vignette: 'rgba(18,9,28,0.34)' },
+  clocktower: { name: 'Alpine Rose Twilight', accent: '#e3818b', ink: '#1a2233', vignette: 'rgba(14,18,34,0.26)' },
+  clockwork: { name: 'Burnished Copper & Sage', accent: '#d9934c', ink: '#241b14', vignette: 'rgba(24,15,9,0.28)' },
+  coralLibrary: { name: 'Abyssal Teal & Pearl', accent: '#4fd9d0', ink: '#112933', vignette: 'rgba(6,24,34,0.32)' },
+  teaPavilion: { name: 'Maple Scarlet & Cedar', accent: '#e86843', ink: '#291914', vignette: 'rgba(28,14,10,0.24)' },
+  skyship: { name: 'Sunset Cloudsea Gold', accent: '#f7c159', ink: '#221b2b', vignette: 'rgba(24,14,22,0.26)' },
+});
+
+export function drawWarmGlow(ctx, x, y, r, inner = 'rgba(255,224,140,0.55)', mid = 'rgba(255,190,85,0.16)') {
+  ctx.save();
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, inner);
+  g.addColorStop(0.46, mid);
+  g.addColorStop(1, 'rgba(255,180,70,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawLightShaft(ctx, x1, y1, x2, y2, w1, w2, rgba = 'rgba(255,236,174,0.17)') {
+  ctx.save();
+  const g = ctx.createLinearGradient(x1, y1, x2, y2);
+  g.addColorStop(0, rgba);
+  g.addColorStop(0.7, rgba.replace(/[\d.]+\)$/, '0.06)'));
+  g.addColorStop(1, 'rgba(255,236,174,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(x1 - w1 * 0.5, y1);
+  ctx.lineTo(x1 + w1 * 0.5, y1);
+  ctx.lineTo(x2 + w2 * 0.5, y2);
+  ctx.lineTo(x2 - w2 * 0.5, y2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawStarfield(ctx, x, y, w, h, count, seed, avoidList = []) {
+  let a = seed >>> 0;
+  const rng = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  ctx.save();
+  for (let i = 0; i < count; i++) {
+    const sx = x + rng() * w;
+    const sy = y + rng() * h;
+    if (avoidList.some((d) => Math.hypot(sx - d.x, sy - d.y) < d.r + 6)) continue;
+    const sr = 0.7 + rng() * 1.45;
+    ctx.fillStyle = i % 3 === 0 ? '#ffe8a6' : i % 5 === 0 ? '#b8e8ff' : '#eef5ff';
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
