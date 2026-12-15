@@ -347,16 +347,18 @@ export function drawBookRow(ctx, x, y, shelfH, books, ink = PALETTE.inkWarm) {
       ctx.fillRect(cursorX + 2.5, by + bh * 0.45, bw - 5, 1.8);
     }
     if (b.ribbon) {
+      // Draped silk bookmark ribbon with clean notched swallowtail end
       ctx.beginPath();
-      ctx.moveTo(cursorX + bw * 0.5, by + bh);
-      ctx.lineTo(cursorX + bw * 0.5 + 3, by + bh + 12);
-      ctx.lineTo(cursorX + bw * 0.5, by + bh + 9);
-      ctx.lineTo(cursorX + bw * 0.5 - 3, by + bh + 12);
+      ctx.moveTo(cursorX + bw * 0.5 - 3.5, by + bh);
+      ctx.lineTo(cursorX + bw * 0.5 + 3.5, by + bh);
+      ctx.lineTo(cursorX + bw * 0.5 + 4, by + bh + 12);
+      ctx.lineTo(cursorX + bw * 0.5, by + bh + 8.5);
+      ctx.lineTo(cursorX + bw * 0.5 - 4, by + bh + 12);
       ctx.closePath();
       ctx.fillStyle = b.ribbon;
       ctx.fill();
       ctx.strokeStyle = ink;
-      ctx.lineWidth = 0.8;
+      ctx.lineWidth = 0.9;
       ctx.stroke();
     }
     ctx.restore();

@@ -10,7 +10,7 @@ export function applyShotPresetIfRequested(engine, hud) {
   const { state } = engine;
 
   if (shot === 'cover') {
-    // Chapter I: Sunlit Bookshop Mezzanine — 3 found, 3 visibly unfound, fresh sparkle & streak callout
+    // Chapter I: Sunlit Bookshop Mezzanine — 3 found on non-circular objects, 3 vivid unfound (Transom Sun/Star, Clock, Globe)
     engine.loadChapter(getChapterIndexById('bookshop'), false);
     state.elapsed = 14.4;
     state.timeLeft = 78;
@@ -18,24 +18,28 @@ export function applyShotPresetIfRequested(engine, hud) {
     const ch = state.chapter;
     const findById = (id) => ch.diffs.find((d) => d.id === id);
 
-    engine.markDifferenceFound(findById('transom-medallion'), 'left', true);
-    engine.markDifferenceFound(findById('porcelain-teapot'), 'right', true);
+    engine.markDifferenceFound(findById('emerald-tome'), 'left', true);
+    engine.markDifferenceFound(findById('tabby-cat'), 'right', true);
     // Keep sparkles ONLY on the freshest 3rd discovery so earlier rings show artwork crystal clear
     state.sparkles = [];
-    engine.markDifferenceFound(findById('tabby-cat'), 'left', true);
+    engine.markDifferenceFound(findById('porcelain-teapot'), 'left', true);
 
     // Freeze crisp animations so older markers are settled and the 3rd find sparkles freshly
-    state.foundMeta.get('transom-medallion').animAge = 2.4;
-    state.foundMeta.get('porcelain-teapot').animAge = 1.6;
-    state.foundMeta.get('tabby-cat').animAge = 0.42;
+    state.foundMeta.get('emerald-tome').animAge = 2.4;
+    state.foundMeta.get('tabby-cat').animAge = 1.6;
+    state.foundMeta.get('porcelain-teapot').animAge = 0.42;
     state.callouts = state.callouts.slice(-1);
-    if (state.callouts[0]) state.callouts[0].age = 0.42;
+    if (state.callouts[0]) {
+      state.callouts[0].age = 0.48;
+      // Place cleanly on the calm walnut credenza panel directly above the teapot with zero overlap
+      state.callouts[0].y = 408;
+    }
     state.sparkles.forEach((s) => {
       s.age = 0.14;
       s.x += s.vx * 0.14;
       s.y += s.vy * 0.14;
     });
-    state.lastEventText = 'Found "Tabby Cat Collar & Tail" (+250 · STREAK ×3) — 3 remaining.';
+    state.lastEventText = 'Found "Porcelain Teapot" (+250 · STREAK ×3) — 3 remaining.';
   } else if (shot === 'hint') {
     // Chapter III: Emerald Conservatory — 4 found, 4 remaining, pulsing Brass Hint Compass active!
     engine.loadChapter(getChapterIndexById('conservatory'), false);
