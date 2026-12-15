@@ -4,6 +4,7 @@ import { drawCheckeredFloor, drawWoodPlank, drawWroughtArch } from '../art/archi
 import { drawButterfly, drawCeramicPot, drawFoliageCluster, drawPalmFan } from '../art/botanicalAndFaunaKit.js';
 import { CHAPTER_PALETTES, drawLightShaft, drawWarmGlow } from '../art/lightingAndPalettes.js';
 import { applyPaperFinish, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
+import { drawCountedMugs, drawWaxSealPlaque } from '../art/forensicDetailsKit.js';
 import { drawBrassGear, drawClockDial, drawHourglass, drawWateringCan } from '../art/propsAndRelicsKit.js';
 import { PLATE_H, PLATE_W } from '../config.js';
 
@@ -14,20 +15,23 @@ export const CH09_CLOCKWORK_GREENHOUSE = {
   roman: 'IX',
   title: 'Clockwork Brass Greenhouse',
   subtitle: 'Sunlit copper gears driving botanical terrariums, glass domes, and brass gauges.',
+  culpritId: 'clocksmith',
   paletteName: P.name,
   paletteAccent: P.accent,
   timeLimit: 130,
   diffs: [
-    { id: 'crown-gear', name: 'Dome Crown Gear', mutation: 'rotated', x: 300, y: 74, r: 30, caption: 'The burnished dome gear shifted to oxidized verdigris', hint: 'Check the giant gear at the top of the glass arch.' },
-    { id: 'left-gauge', name: 'Pressure Dial Gauge', mutation: 'rotated', x: 118, y: 156, r: 30, caption: 'Brass humidity dial needle swung to the opposite mark', hint: 'Compare the brass pressure gauge on the upper left.' },
-    { id: 'right-gear', name: 'Right Pinion Gear', mutation: 'recolored', x: 486, y: 156, r: 30, caption: 'Copper pinion gear shifted to polished steel silver', hint: 'Inspect the toothed gear mounted on the upper right.' },
-    { id: 'mech-butterfly', name: 'Clockwork Moth', mutation: 'recolored', x: 300, y: 196, r: 30, caption: 'Gilded brass moth wings turned iridescent sapphire', hint: 'Look at the mechanical moth hovering mid-dome.' },
-    { id: 'terracotta-fern', name: 'Upper Terrarium Pot', mutation: 'vanished', x: 112, y: 278, r: 30, caption: 'A crimson blossom vanished from the left terrarium pot', hint: 'Check the potted fern on the left copper shelf.' },
-    { id: 'steam-lamp', name: 'Copper Valve Lamp', mutation: 'glowRemoved', x: 488, y: 278, r: 30, caption: 'The warm amber steam gauge lamp dimmed out', hint: 'Inspect the glowing valve lamp on the right pipe.' },
-    { id: 'bench-timer', name: 'Copper Hourglass', mutation: 'shifted', x: 300, y: 344, r: 30, caption: 'The botanical hourglass slid right across the brass table', hint: 'Check the hourglass on the center workbench.' },
-    { id: 'watering-pot', name: 'Riveted Watering Can', mutation: 'flipped', x: 146, y: 446, r: 34, caption: 'Copper watering can flipped left with a turquoise stripe', hint: 'Compare the watering can on the left tiles.' },
-    { id: 'floor-gear', name: 'Inlaid Floor Cog', mutation: 'swapped', x: 326, y: 486, r: 32, caption: 'Brass floor cog swapped to a copper star dial', hint: 'Examine the decorative cog inlaid in the center floor.' },
-    { id: 'terrarium-jar', name: 'Glass Specimen Dome', mutation: 'swapped', x: 486, y: 454, r: 32, caption: 'Glowing amber fern inside the dome turned violet crystal', hint: 'Look inside the glass dome on the right floor.' },
+    { id: 'crown-gear', name: 'Dome Crown Gear', tell: 'mechanicalReversal', x: 300, y: 74, r: 30, caption: 'The burnished dome gear shifted to oxidized verdigris', hint: 'Check the giant gear at the top of the glass arch.' },
+    { id: 'left-gauge', name: 'Pressure Dial Gauge', tell: 'timepieceSlip', x: 118, y: 156, r: 30, caption: 'Brass humidity dial needle swung to the opposite mark', hint: 'Compare the brass pressure gauge on the upper left.' },
+    { id: 'right-gear', name: 'Right Pinion Gear', tell: 'mechanicalReversal', x: 486, y: 156, r: 30, caption: 'Copper pinion gear shifted to polished steel silver', hint: 'Inspect the toothed gear mounted on the upper right.' },
+    { id: 'mech-butterfly', name: 'Clockwork Moth', tell: 'counterfeitHue', x: 300, y: 196, r: 30, caption: 'Gilded brass moth wings turned iridescent sapphire', hint: 'Look at the mechanical moth hovering mid-dome.' },
+    { id: 'pipe-crest', name: 'Copper Pipe Seal', tell: 'invertedEmblem', x: 410, y: 264, r: 26, caption: 'Bolted copper guild seal flipped upside-down in cobalt', hint: 'Check the cross-pipe running across the right glasshouse.' },
+    { id: 'terracotta-fern', name: 'Upper Terrarium Pot', tell: 'missingRelic', x: 112, y: 278, r: 30, caption: 'A crimson blossom vanished from the left terrarium pot', hint: 'Check the potted fern on the left copper shelf.' },
+    { id: 'steam-lamp', name: 'Copper Valve Lamp', tell: 'snuffedFlame', x: 488, y: 278, r: 30, caption: 'The warm amber steam gauge lamp dimmed out', hint: 'Inspect the glowing valve lamp on the right pipe.' },
+    { id: 'bench-timer', name: 'Copper Hourglass', tell: 'shiftedConstellation', x: 300, y: 344, r: 30, caption: 'The botanical hourglass slid right across the brass table', hint: 'Check the hourglass on the center workbench.' },
+    { id: 'watering-pot', name: 'Riveted Watering Can', tell: 'mirroredSilhouette', x: 146, y: 446, r: 34, caption: 'Copper watering can flipped left with a turquoise stripe', hint: 'Compare the watering can on the left tiles.' },
+    { id: 'floor-pots', name: 'Oil Canisters Row', tell: 'countForgery', x: 222, y: 492, r: 28, caption: 'Two brass oil canisters became three cerulean flasks', hint: 'Count the oil canisters lined up on the front tiles.' },
+    { id: 'floor-gear', name: 'Inlaid Floor Cog', tell: 'swappedCrest', x: 326, y: 486, r: 32, caption: 'Brass floor cog swapped to a copper star dial', hint: 'Examine the decorative cog inlaid in the center floor.' },
+    { id: 'terrarium-jar', name: 'Glass Specimen Dome', tell: 'swappedCrest', x: 486, y: 454, r: 32, caption: 'Glowing amber fern inside the dome turned violet crystal', hint: 'Look inside the glass dome on the right floor.' },
   ],
   render(ctx, isVariant) {
     const ink = P.ink;
@@ -51,6 +55,8 @@ export const CH09_CLOCKWORK_GREENHOUSE = {
     inkRect(ctx, 42, 110, 12, 264, '#b8723a', ink, 1.3);
     inkRect(ctx, 546, 110, 12, 264, '#b8723a', ink, 1.3);
     inkRect(ctx, 42, 252, 516, 10, '#c48045', ink, 1.3);
+    // DIFF #5: Bolted Copper Guild Seal at (410, 264)
+    drawWaxSealPlaque(ctx, 410, 264, isVariant ? '#2b67b8' : '#b8353b', '#ffe17a', isVariant, ink);
 
     // DIFF #1: Crown Gear at (300, 74)
     drawBrassGear(ctx, 300, 74, 21, isVariant ? '#389e8c' : '#e0aa48', 8, isVariant ? 0.4 : 0, ink);
@@ -97,8 +103,10 @@ export const CH09_CLOCKWORK_GREENHOUSE = {
     drawWoodPlank(ctx, 362, 375, 11, 56, '#694024', '#422514', 912, ink);
     drawHourglass(ctx, isVariant ? 314 : 286, 344, isVariant ? '#59e0d2' : '#f2c95e', ink);
 
-    // DIFF #8: Copper Watering Can at (146, 446)
+    // DIFF #9: Copper Watering Can at (146, 446)
     drawWateringCan(ctx, 146, 446, isVariant ? '#2c8c84' : '#d98c3c', isVariant ? '#f5d273' : '#7a451c', isVariant ? -1 : 1, ink);
+    // DIFF #10: Oil Canisters Count at (222, 492)
+    drawCountedMugs(ctx, 222, 492, isVariant ? 3 : 2, isVariant ? '#3896c9' : '#d99842', '#5c341d', ink);
 
     // DIFF #9: Inlaid Floor Cog at (326, 486)
     ctx.save();

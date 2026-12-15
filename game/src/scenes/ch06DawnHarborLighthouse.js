@@ -4,6 +4,7 @@ import { drawCloud, drawRoofTiles, drawStoneWall, drawWaterSurface, drawWoodPlan
 import { drawFoliageCluster, drawSongbird } from '../art/botanicalAndFaunaKit.js';
 import { CHAPTER_PALETTES, drawLightShaft, drawWarmGlow } from '../art/lightingAndPalettes.js';
 import { applyPaperFinish, drawStar, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
+import { drawChalkPlaque, drawWaxSealPlaque } from '../art/forensicDetailsKit.js';
 import { drawBrassLantern, drawCompassRose } from '../art/propsAndRelicsKit.js';
 import { PLATE_H, PLATE_W } from '../config.js';
 
@@ -14,20 +15,23 @@ export const CH06_DAWN_HARBOR_LIGHTHOUSE = {
   roman: 'VI',
   title: 'Golden Dawn Harbor Lighthouse',
   subtitle: 'Peach sunrise beams, crimson-striped lighthouse tower, sailboats, and wooden pier.',
+  culpritId: 'scribe',
   paletteName: P.name,
   paletteAccent: P.accent,
   timeLimit: 120,
   diffs: [
-    { id: 'lighthouse-beam', name: 'Lighthouse Beacon Lamp', mutation: 'glowRemoved', x: 468, y: 102, r: 30, caption: 'The lighthouse beacon lantern dimmed into morning blue', hint: 'Check the glass lantern room atop the lighthouse.' },
-    { id: 'dawn-gull', name: 'Soaring Harbor Gull', mutation: 'vanished', x: 256, y: 84, r: 28, caption: 'A harbor gull glided out of the golden clouds', hint: 'Scan the sunrise sky left of the lighthouse.' },
-    { id: 'tower-stripe', name: 'Lighthouse Paint Band', mutation: 'recolored', x: 468, y: 204, r: 32, caption: 'Crimson lighthouse band changed to maritime teal', hint: 'Compare the middle stripe of the lighthouse tower.' },
-    { id: 'cottage-roof', name: 'Harbor Keeper Pennant', mutation: 'flipped', x: 142, y: 186, r: 30, caption: 'The harbor keeper weather flag reversed in the sea wind', hint: 'Inspect the roof ridge of the stone harbor cottage.' },
-    { id: 'cottage-window', name: 'Keeper Cottage Porthole', mutation: 'swapped', x: 142, y: 282, r: 30, caption: 'Brass ship porthole swapped to a ruby stained compass', hint: 'Look at the round window on the harbor cottage.' },
-    { id: 'fishing-sail', name: 'Morning Sailboat', mutation: 'recolored', x: 306, y: 312, r: 34, caption: 'The terracotta fishing sail shifted to striped cobalt blue', hint: 'Compare the sailboat crossing the harbor.' },
-    { id: 'pier-lantern', name: 'Harbor Pier Lantern', mutation: 'glowRemoved', x: 526, y: 392, r: 30, caption: 'The pier-end brass lamp went dark before dawn', hint: 'Check the hanging lamp at the right pier post.' },
-    { id: 'life-buoy', name: 'Harbor Life Ring', mutation: 'recolored', x: 106, y: 426, r: 30, caption: 'Scarlet life preserver ring turned sunshine gold', hint: 'Inspect the life ring hung on the left wooden pier.' },
-    { id: 'harbor-buoy', name: 'Floating Channel Bell', mutation: 'shifted', x: 266, y: 486, r: 32, caption: 'The channel marker buoy drifted eastward on the tide', hint: 'Look at the bobbing buoy in the foreground water.' },
-    { id: 'pier-compass', name: 'Harbor Brass Compass', mutation: 'rotated', x: 444, y: 492, r: 34, caption: 'Inlaid brass compass rose rotated with cyan cardinal points', hint: 'Check the navigational compass plaque on the pier deck.' },
+    { id: 'lighthouse-beam', name: 'Lighthouse Beacon Lamp', tell: 'snuffedFlame', x: 468, y: 102, r: 30, caption: 'The lighthouse beacon lantern dimmed into morning blue', hint: 'Check the glass lantern room atop the lighthouse.' },
+    { id: 'dawn-gull', name: 'Soaring Harbor Gull', tell: 'missingRelic', x: 256, y: 84, r: 28, caption: 'A harbor gull glided out of the golden clouds', hint: 'Scan the sunrise sky left of the lighthouse.' },
+    { id: 'tower-stripe', name: 'Lighthouse Paint Band', tell: 'counterfeitHue', x: 468, y: 204, r: 32, caption: 'Crimson lighthouse band changed to maritime teal', hint: 'Compare the middle stripe of the lighthouse tower.' },
+    { id: 'cottage-roof', name: 'Harbor Keeper Pennant', tell: 'mirroredSilhouette', x: 142, y: 186, r: 30, caption: 'The harbor keeper weather flag reversed in the sea wind', hint: 'Inspect the roof ridge of the stone harbor cottage.' },
+    { id: 'cottage-window', name: 'Keeper Cottage Porthole', tell: 'swappedCrest', x: 142, y: 282, r: 28, caption: 'Brass ship porthole swapped to a ruby stained compass', hint: 'Look at the round window on the harbor cottage.' },
+    { id: 'tide-notice', name: 'Tide Notice Board', tell: 'alteredInscription', x: 90, y: 316, r: 24, caption: 'Tide board chalk sun changed into a harbor beacon triangle', hint: 'Check the chalkboard pinned on the cottage door.' },
+    { id: 'fishing-sail', name: 'Morning Sailboat', tell: 'counterfeitHue', x: 306, y: 312, r: 34, caption: 'The terracotta fishing sail shifted to striped cobalt blue', hint: 'Compare the sailboat crossing the harbor.' },
+    { id: 'pier-lantern', name: 'Harbor Pier Lantern', tell: 'snuffedFlame', x: 526, y: 392, r: 30, caption: 'The pier-end brass lamp went dark before dawn', hint: 'Check the hanging lamp at the right pier post.' },
+    { id: 'channel-seal', name: 'Pier Harbor Crest', tell: 'invertedEmblem', x: 386, y: 406, r: 26, caption: 'Harbor guild wax crest inverted from crimson to sapphire', hint: 'Inspect the guild seal nailed to the right pier post.' },
+    { id: 'life-buoy', name: 'Harbor Life Ring', tell: 'counterfeitHue', x: 106, y: 426, r: 30, caption: 'Scarlet life preserver ring turned sunshine gold', hint: 'Inspect the life ring hung on the left wooden pier.' },
+    { id: 'harbor-buoy', name: 'Floating Channel Bell', tell: 'shiftedConstellation', x: 266, y: 486, r: 32, caption: 'The channel marker buoy drifted eastward on the tide', hint: 'Look at the bobbing buoy in the foreground water.' },
+    { id: 'pier-compass', name: 'Harbor Brass Compass', tell: 'timepieceSlip', x: 444, y: 492, r: 34, caption: 'Inlaid brass compass rose rotated with cyan cardinal points', hint: 'Check the navigational compass plaque on the pier deck.' },
   ],
   render(ctx, isVariant) {
     const ink = P.ink;
@@ -58,6 +62,12 @@ export const CH06_DAWN_HARBOR_LIGHTHOUSE = {
     ctx.strokeRect(56, 224, 168, 118);
     drawRoofTiles(ctx, 44, 198, 192, 30, '#3a5778', '#2a415c', 3, 10, ink);
     inkRect(ctx, 74, 276, 36, 64, '#7d4728', ink, 1.4, 2);
+    // DIFF #6: Tide Notice Board on cottage door at (90, 316)
+    ctx.save();
+    ctx.translate(90, 316);
+    ctx.scale(0.68, 0.68);
+    drawChalkPlaque(ctx, 0, 0, isVariant ? 'tri' : 'sun', isVariant ? '#73f0dc' : '#ffe17a', ink);
+    ctx.restore();
 
     // DIFF #4: Keeper Cottage Roof Pennant at (142, 186)
     ctx.strokeStyle = '#2d2622';
@@ -122,7 +132,10 @@ export const CH06_DAWN_HARBOR_LIGHTHOUSE = {
     // 6. Foreground Timber Harbor Piers (Left & Right)
     drawWoodPlank(ctx, 0, 396, 174, 18, '#8a5836', '#5e3820', 620, ink);
     drawWoodPlank(ctx, 0, 414, 174, 52, '#694025', '#472a17', 621, ink);
-    drawWoodPlank(ctx, 362, 434, 238, 144, '#7d4f30', '#54321c', 622, ink);
+    drawWoodPlank(ctx, 362, 434, 238, 130, '#7d4f30', '#54321c', 622, ink);
+    drawWoodPlank(ctx, 378, 384, 16, 54, '#5c3720', '#382012', 624, ink);
+    // DIFF #9: Harbor Guild Crest on pier post at (386, 406)
+    drawWaxSealPlaque(ctx, 386, 406, isVariant ? '#2b67b8' : '#c9333d', '#ffe17a', isVariant, ink);
     drawWoodPlank(ctx, 518, 354, 14, 100, '#5c3720', '#382012', 623, ink);
 
     // DIFF #7: Pier Lantern at (526, 392)

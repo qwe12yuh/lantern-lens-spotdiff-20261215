@@ -4,7 +4,7 @@ import { drawFabricAwning, drawPeak, drawStoneWall, drawWindowWithShutters, draw
 import { drawSongbird } from '../art/botanicalAndFaunaKit.js';
 import { CHAPTER_PALETTES, drawStarfield, drawWarmGlow } from '../art/lightingAndPalettes.js';
 import { applyPaperFinish, drawStar, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
-import { drawClockDial, drawPaperLantern } from '../art/propsAndRelicsKit.js';
+import { drawBrassGear, drawClockDial, drawPaperLantern } from '../art/propsAndRelicsKit.js';
 import { PLATE_H, PLATE_W } from '../config.js';
 
 const P = CHAPTER_PALETTES.clocktower;
@@ -14,20 +14,23 @@ export const CH08_ALPINE_CLOCKTOWER = {
   roman: 'VIII',
   title: 'Alpine Clocktower Square',
   subtitle: 'Alpenglow mountain peaks, ornate clocktower, festive market stalls, and vintage tram.',
+  culpritId: 'clocksmith',
   paletteName: P.name,
   paletteAccent: P.accent,
   timeLimit: 130,
   diffs: [
-    { id: 'hot-air-balloon', name: 'Hot-Air Balloon', mutation: 'recolored', x: 124, y: 80, r: 32, caption: 'Striped crimson hot-air balloon shifted cobalt with a pennant', hint: 'Check the balloon drifting over the left peaks.' },
-    { id: 'clock-weathervane', name: 'Spire Weathervane', mutation: 'flipped', x: 300, y: 64, r: 28, caption: 'Gilded clocktower weathervane spun westward under a star', hint: 'Inspect the spire tip atop the town clocktower.' },
-    { id: 'clock-dial', name: 'Town Clock Dial', mutation: 'rotated', x: 300, y: 160, r: 32, caption: 'Town clock hands turned to 8:20 over a lunar sub-dial', hint: 'Read the illuminated time on the grand clock.' },
-    { id: 'chalet-window', name: 'Chalet Attic Window', mutation: 'glowRemoved', x: 492, y: 172, r: 30, caption: 'Warm chalet dormer glass frosted over behind burgundy shutters', hint: 'Compare the dormer window on the right chalet.' },
-    { id: 'festive-lantern', name: 'Plaza String Lantern', mutation: 'swapped', x: 204, y: 242, r: 30, caption: 'Ruby round street lantern swapped into a mint star lantern', hint: 'Check the lantern strung left of the clocktower.' },
-    { id: 'alpine-tram', name: 'Vintage Alpine Tram', mutation: 'recolored', x: 94, y: 344, r: 34, caption: 'Crimson mountain tram changed to emerald with a roof bell', hint: 'Inspect the vintage tram on the left tracks.' },
-    { id: 'spruce-topper', name: 'Spruce Tree Topper', mutation: 'swapped', x: 504, y: 312, r: 32, caption: 'Golden spruce star topper swapped to an icy snowflake crown', hint: 'Check the ornament atop the festive spruce tree.' },
-    { id: 'toy-stall', name: 'Toy Stall Showcase', mutation: 'swapped', x: 220, y: 388, r: 32, caption: 'Wooden rocking horse swapped for a blue toy nutcracker', hint: 'Examine the toy displayed in the left market stall.' },
-    { id: 'fountain-robin', name: 'Fountain Rim Robin', mutation: 'vanished', x: 356, y: 462, r: 32, caption: 'Winter robin left the stone fountain for a miniature lantern', hint: 'Look atop the snow-dusted plaza fountain.' },
-    { id: 'cider-stall', name: 'Spiced Cider Counter', mutation: 'swapped', x: 496, y: 486, r: 34, caption: 'Braided pretzel wreath and brass mugs became blue enamel cups', hint: 'Inspect the spiced-cider counter at lower right.' },
+    { id: 'hot-air-balloon', name: 'Hot-Air Balloon', tell: 'counterfeitHue', x: 124, y: 80, r: 32, caption: 'Striped crimson hot-air balloon shifted cobalt with a pennant', hint: 'Check the balloon drifting over the left peaks.' },
+    { id: 'clock-weathervane', name: 'Spire Weathervane', tell: 'mirroredSilhouette', x: 300, y: 64, r: 28, caption: 'Gilded clocktower weathervane spun westward under a star', hint: 'Inspect the spire tip atop the town clocktower.' },
+    { id: 'clock-dial', name: 'Town Clock Dial', tell: 'timepieceSlip', x: 300, y: 160, r: 32, caption: 'Town clock hands turned to 8:20 over a lunar sub-dial', hint: 'Read the illuminated time on the grand clock.' },
+    { id: 'chalet-window', name: 'Chalet Attic Window', tell: 'displacedShadow', x: 492, y: 172, r: 30, caption: 'Warm chalet dormer glass frosted over behind burgundy shutters', hint: 'Compare the dormer window on the right chalet.' },
+    { id: 'chalet-gear', name: 'Chalet Guild Cog', tell: 'mechanicalReversal', x: 100, y: 250, r: 26, caption: 'Brass clockwork wheel on the left chalet shifted to verdigris', hint: 'Check the decorative gear between the left chalet windows.' },
+    { id: 'festive-lantern', name: 'Plaza String Lantern', tell: 'invertedEmblem', x: 204, y: 242, r: 30, caption: 'Ruby round street lantern swapped into a mint star lantern', hint: 'Check the lantern strung left of the clocktower.' },
+    { id: 'alpine-tram', name: 'Vintage Alpine Tram', tell: 'counterfeitHue', x: 94, y: 344, r: 34, caption: 'Crimson mountain tram changed to emerald with a roof bell', hint: 'Inspect the vintage tram on the left tracks.' },
+    { id: 'spruce-topper', name: 'Spruce Tree Topper', tell: 'swappedCrest', x: 504, y: 312, r: 32, caption: 'Golden spruce star topper swapped to an icy snowflake crown', hint: 'Check the ornament atop the festive spruce tree.' },
+    { id: 'toy-stall', name: 'Toy Stall Showcase', tell: 'swappedCrest', x: 220, y: 388, r: 32, caption: 'Wooden rocking horse swapped for a blue toy nutcracker', hint: 'Examine the toy displayed in the left market stall.' },
+    { id: 'plaza-lamppost', name: 'Corner Plaza Streetlamp', tell: 'snuffedFlame', x: 40, y: 436, r: 28, caption: 'The warm amber plaza lamppost dimmed to frosted slate', hint: 'Check the glowing globe lamp at the lower-left corner.' },
+    { id: 'fountain-robin', name: 'Fountain Rim Robin', tell: 'missingRelic', x: 356, y: 462, r: 32, caption: 'Winter robin left the stone fountain for a miniature lantern', hint: 'Look atop the snow-dusted plaza fountain.' },
+    { id: 'cider-stall', name: 'Spiced Cider Counter', tell: 'countForgery', x: 496, y: 486, r: 34, caption: 'Two brass cider tankards multiplied into three blue enamel cups', hint: 'Inspect the spiced-cider counter at lower right.' },
   ],
   render(ctx, isVariant) {
     const ink = P.ink;
@@ -120,7 +123,9 @@ export const CH08_ALPINE_CLOCKTOWER = {
     // 3. Flanking Timber Chalets & DIFF #4: Right Chalet Window at (492, 172)
     inkRect(ctx, 16, 210, 168, 146, '#e8d7b8', ink, 1.5);
     inkPoly(ctx, [[4, 216], [100, 150], [196, 216]], '#8c4435', ink, 1.6);
-    for (const wx of [44, 124]) drawWindowWithShutters(ctx, wx, 232, 30, 34, '#ffda7d', '#3a6e58', '#5c3923', ink);
+    for (const wx of [34, 134]) drawWindowWithShutters(ctx, wx, 232, 28, 34, '#ffda7d', '#3a6e58', '#5c3923', ink);
+    // DIFF #5: Chalet Guild Clockwork Cog at (100, 250)
+    drawBrassGear(ctx, 100, 250, 14, isVariant ? '#38b8a3' : '#e0a63b', 8, isVariant ? 0.35 : 0, ink);
 
     inkRect(ctx, 416, 208, 168, 148, '#dfcaa4', ink, 1.5);
     inkPoly(ctx, [[402, 212], [498, 140], [596, 212]], '#7d3a32', ink, 1.6);
@@ -267,9 +272,15 @@ export const CH08_ALPINE_CLOCKTOWER = {
       }
     }
 
-    inkRect(ctx, 36, 448, 8, 114, '#282d3b', ink, 1.3, 2);
-    drawWarmGlow(ctx, 40, 436, 28, 'rgba(255,224,134,0.55)', 'rgba(255,180,68,0.14)');
-    inkCircle(ctx, 40, 436, 9.5, '#ffe58c', ink, 1.4);
+    inkRect(ctx, 36, 448, 8, 108, '#282d3b', ink, 1.3, 2);
+    // DIFF #10: Corner Plaza Streetlamp at (40, 436)
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(40, 436, 27, 0, Math.PI * 2);
+    ctx.clip();
+    if (!isVariant) drawWarmGlow(ctx, 40, 436, 25, 'rgba(255,224,134,0.65)', 'rgba(255,180,68,0.18)');
+    inkCircle(ctx, 40, 436, 10.5, isVariant ? '#5c728a' : '#ffe58c', ink, 1.4);
+    ctx.restore();
     applyPaperFinish(ctx, PLATE_W, PLATE_H, 0.075, P.vignette);
   },
 };

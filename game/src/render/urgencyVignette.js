@@ -1,4 +1,4 @@
-// Low-time crimson urgency vignette, active Keen-Eye combo streak toast & pause veil.
+// Low Oil-Wick ember urgency vignette, Keen-Eye streak toast, Verdict stamp toast & Pause veil.
 
 import { LEFT_PANEL, RIGHT_PANEL, RULES, STAGE_H, STAGE_W } from '../config.js';
 
@@ -31,20 +31,21 @@ export function drawUrgencyVignette(ctx, timeLeft, elapsed) {
   ctx.strokeStyle = `rgba(255,84,70,${(0.4 + 0.38 * pulse).toFixed(3)})`;
   ctx.lineWidth = 4.5;
   ctx.beginPath();
-  ctx.roundRect(12, 7, STAGE_W - 24, STAGE_H - 14, 12);
+  ctx.roundRect(12, 6, STAGE_W - 24, STAGE_H - 12, 12);
   ctx.stroke();
 
   const secs = Math.max(0, Math.ceil(timeLeft));
-  const label = `⏳ HURRY · 0:${String(secs).padStart(2, '0')}`;
+  const label = `🔥 WICK LOW · 0:${String(secs).padStart(2, '0')}`;
+  ctx.font = '800 11.5px ui-monospace, Menlo, monospace';
+  const pillW = Math.max(146, ctx.measureText(label).width + 24);
   ctx.fillStyle = 'rgba(54,12,12,0.95)';
   ctx.strokeStyle = `rgba(255,114,98,${(0.68 + 0.32 * pulse).toFixed(3)})`;
   ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.roundRect(STAGE_W * 0.5 - 66, STAGE_H - 34, 132, 24, 8);
+  ctx.roundRect(STAGE_W * 0.5 - pillW * 0.5, STAGE_H - 34, pillW, 24, 8);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#ffaba3';
-  ctx.font = '800 11.5px ui-monospace, Menlo, monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(label, STAGE_W * 0.5, STAGE_H - 21.5);
@@ -56,13 +57,16 @@ export function drawComboStreakToast(ctx, toast) {
   const t = toast.age / toast.life;
   const alpha = t < 0.14 ? t / 0.14 : t > 0.78 ? Math.max(0, (1 - t) / 0.22) : 1;
   const cx = STAGE_W * 0.5;
-  const cy = 40;
+  const cy = 38;
+  const fullText = `✦ ${toast.text}`;
 
   ctx.save();
   ctx.globalAlpha = alpha;
+  ctx.font = '900 12px -apple-system, BlinkMacSystemFont, sans-serif';
+  const pillW = Math.max(194, Math.min(340, ctx.measureText(fullText).width + 32));
   ctx.shadowColor = 'rgba(0,0,0,0.65)';
   ctx.shadowBlur = 14;
-  const g = ctx.createLinearGradient(cx - 96, cy - 14, cx + 96, cy + 14);
+  const g = ctx.createLinearGradient(cx - pillW * 0.5, cy - 14, cx + pillW * 0.5, cy + 14);
   g.addColorStop(0, '#c77f22');
   g.addColorStop(0.5, '#f7d374');
   g.addColorStop(1, '#c77f22');
@@ -70,37 +74,73 @@ export function drawComboStreakToast(ctx, toast) {
   ctx.strokeStyle = '#fff5cf';
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.roundRect(cx - 94, cy - 14, 188, 28, 14);
+  ctx.roundRect(cx - pillW * 0.5, cy - 14, pillW, 28, 14);
   ctx.fill();
   ctx.stroke();
 
   ctx.shadowColor = 'transparent';
   ctx.fillStyle = '#1f1207';
-  ctx.font = '900 12.5px -apple-system, BlinkMacSystemFont, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`✦ ${toast.text}`, cx, cy + 0.5);
+  ctx.fillText(fullText, cx, cy + 0.5);
+  ctx.restore();
+}
+
+export function drawVerdictBannerToast(ctx, verdict) {
+  if (!verdict) return;
+  const t = verdict.age / verdict.life;
+  const alpha = t < 0.1 ? t / 0.1 : t > 0.8 ? Math.max(0, (1 - t) / 0.2) : 1;
+  const cx = STAGE_W * 0.5;
+  const cy = 44;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = '900 12px -apple-system, BlinkMacSystemFont, sans-serif';
+  const w1 = ctx.measureText(verdict.headline).width;
+  ctx.font = '700 11.5px Georgia, serif';
+  const w2 = ctx.measureText(verdict.sub).width;
+  const pillW = Math.max(240, Math.min(410, Math.max(w1, w2) + 38));
+
+  ctx.shadowColor = 'rgba(0,0,0,0.72)';
+  ctx.shadowBlur = 16;
+  ctx.fillStyle = verdict.correct ? 'rgba(20,56,42,0.96)' : 'rgba(66,18,18,0.96)';
+  ctx.strokeStyle = verdict.correct ? '#57e8a4' : '#ff7a70';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(cx - pillW * 0.5, cy - 22, pillW, 44, 11);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.shadowColor = 'transparent';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = verdict.correct ? '#9affcb' : '#ffb8b0';
+  ctx.font = '900 12px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText(verdict.headline, cx, cy - 8);
+  ctx.fillStyle = '#fff5dc';
+  ctx.font = '700 11.5px Georgia, serif';
+  ctx.fillText(verdict.sub, cx, cy + 9);
   ctx.restore();
 }
 
 export function drawPauseCurtain(ctx) {
   ctx.save();
-  ctx.fillStyle = 'rgba(14,9,6,0.72)';
+  ctx.fillStyle = 'rgba(14,9,6,0.74)';
   ctx.fillRect(0, 0, STAGE_W, STAGE_H);
   ctx.fillStyle = 'rgba(34,22,15,0.96)';
   ctx.strokeStyle = '#d9aa4e';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(STAGE_W * 0.5 - 160, STAGE_H * 0.5 - 52, 320, 104, 12);
+  ctx.roundRect(STAGE_W * 0.5 - 168, STAGE_H * 0.5 - 52, 336, 104, 12);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#fff3d6';
   ctx.font = '700 24px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Lantern Paused', STAGE_W * 0.5, STAGE_H * 0.5 - 12);
+  ctx.fillText('Oil Lantern Paused', STAGE_W * 0.5, STAGE_H * 0.5 - 12);
   ctx.fillStyle = '#cbb99a';
   ctx.font = '600 12.5px -apple-system, BlinkMacSystemFont, sans-serif';
-  ctx.fillText('Press P or click Resume to continue your study', STAGE_W * 0.5, STAGE_H * 0.5 + 20);
+  ctx.fillText('Press P or click Resume to continue investigating', STAGE_W * 0.5, STAGE_H * 0.5 + 20);
   ctx.restore();
 }

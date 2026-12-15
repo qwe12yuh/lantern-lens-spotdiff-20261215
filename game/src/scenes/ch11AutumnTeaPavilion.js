@@ -4,6 +4,7 @@ import { drawPagodaEave, drawWaterSurface, drawWoodPlank } from '../art/architec
 import { drawFoliageCluster, drawKoiFish, drawSongbird } from '../art/botanicalAndFaunaKit.js';
 import { CHAPTER_PALETTES, drawLightShaft, drawWarmGlow } from '../art/lightingAndPalettes.js';
 import { applyPaperFinish, drawStar, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
+import { drawCountedMugs, drawWaxSealPlaque } from '../art/forensicDetailsKit.js';
 import { drawPaperLantern, drawTeapot } from '../art/propsAndRelicsKit.js';
 import { PLATE_H, PLATE_W } from '../config.js';
 
@@ -14,20 +15,23 @@ export const CH11_AUTUMN_TEA_PAVILION = {
   roman: 'XI',
   title: 'Autumn Tea Pavilion',
   subtitle: 'Scarlet maple canopies, warm hinoki timber, arched garden bridge, and steaming tea.',
+  culpritId: 'smuggler',
   paletteName: P.name,
   paletteAccent: P.accent,
   timeLimit: 130,
   diffs: [
-    { id: 'autumn-sun', name: 'Golden Autumn Sun', mutation: 'recolored', x: 472, y: 76, r: 30, caption: 'Warm amber afternoon sun shifted to pale ivory moon', hint: 'Check the upper-right autumn sky.' },
-    { id: 'maple-bird', name: 'Maple Branch Robin', mutation: 'vanished', x: 112, y: 126, r: 30, caption: 'A songbird took wing from the crimson maple canopy', hint: 'Look inside the left scarlet maple tree.' },
-    { id: 'eave-lantern', name: 'Pavilion Paper Lantern', mutation: 'swapped', x: 222, y: 184, r: 30, caption: 'Vermilion pavilion lantern changed to an emerald star', hint: 'Inspect the lantern hanging under the left eave.' },
-    { id: 'hanging-scroll', name: 'Tea Room Wall Scroll', mutation: 'swapped', x: 300, y: 242, r: 30, caption: 'Painted mountain scroll swapped to a crimson sun emblem', hint: 'Check the hanging scroll inside the open tea room.' },
-    { id: 'right-lantern', name: 'Right Eave Lantern', mutation: 'glowRemoved', x: 382, y: 184, r: 28, caption: 'The right pavilion lantern went dim behind pale glass', hint: 'Compare the lantern hanging under the right eave.' },
-    { id: 'tea-pot', name: 'Low Table Teapot', mutation: 'flipped', x: 300, y: 332, r: 32, caption: 'Porcelain tea service pot reversed with terracotta stripes', hint: 'Examine the teapot on the low cedar tea table.' },
-    { id: 'bonsai-pot', name: 'Veranda Bonsai Tree', mutation: 'recolored', x: 124, y: 344, r: 32, caption: 'Scarlet veranda maple bonsai shifted to golden ginkgo', hint: 'Check the potted tree on the left veranda.' },
-    { id: 'bridge-post', name: 'Bridge Finial Cap', mutation: 'recolored', x: 492, y: 364, r: 30, caption: 'Gilded crimson bridge finial turned jade turquoise', hint: 'Look at the carved post on the right garden bridge.' },
-    { id: 'garden-koi', name: 'Garden Pond Koi', mutation: 'flipped', x: 204, y: 492, r: 34, caption: 'Orange koi turned pale gold swimming the opposite way', hint: 'Inspect the koi fish swimming in the foreground pond.' },
-    { id: 'stepping-stone', name: 'Floating Maple Leaf', mutation: 'shifted', x: 416, y: 494, r: 32, caption: 'A bright crimson maple leaf drifted onto the lotus pad', hint: 'Look near the right pond stepping stones.' },
+    { id: 'autumn-sun', name: 'Golden Autumn Sun', tell: 'counterfeitHue', x: 472, y: 76, r: 30, caption: 'Warm amber afternoon sun shifted to pale ivory moon', hint: 'Check the upper-right autumn sky.' },
+    { id: 'maple-bird', name: 'Maple Branch Robin', tell: 'missingRelic', x: 112, y: 126, r: 30, caption: 'A songbird took wing from the crimson maple canopy', hint: 'Look inside the left scarlet maple tree.' },
+    { id: 'pavilion-crest', name: 'Pagoda Ridge Crest', tell: 'invertedEmblem', x: 300, y: 128, r: 26, caption: 'Gilded pavilion roof seal inverted into deep turquoise', hint: 'Examine the crest centered on the pavilion roof.' },
+    { id: 'eave-lantern', name: 'Pavilion Paper Lantern', tell: 'swappedCrest', x: 222, y: 184, r: 30, caption: 'Vermilion pavilion lantern changed to an emerald star', hint: 'Inspect the lantern hanging under the left eave.' },
+    { id: 'hanging-scroll', name: 'Tea Room Wall Scroll', tell: 'alteredInscription', x: 300, y: 242, r: 30, caption: 'Painted mountain scroll swapped to a crimson sun emblem', hint: 'Check the hanging scroll inside the open tea room.' },
+    { id: 'right-lantern', name: 'Right Eave Lantern', tell: 'snuffedFlame', x: 382, y: 184, r: 28, caption: 'The right pavilion lantern went dim behind pale glass', hint: 'Compare the lantern hanging under the right eave.' },
+    { id: 'tea-pot', name: 'Low Table Teapot', tell: 'mirroredSilhouette', x: 300, y: 332, r: 32, caption: 'Porcelain tea service pot reversed with terracotta stripes', hint: 'Examine the teapot on the low cedar tea table.' },
+    { id: 'veranda-cups', name: 'Veranda Tea Cups', tell: 'countForgery', x: 382, y: 344, r: 28, caption: 'Two stoneware tea cups multiplied into three jade bowls', hint: 'Count the ceramic cups on the right veranda ledge.' },
+    { id: 'bonsai-pot', name: 'Veranda Bonsai Tree', tell: 'counterfeitHue', x: 124, y: 344, r: 32, caption: 'Scarlet veranda maple bonsai shifted to golden ginkgo', hint: 'Check the potted tree on the left veranda.' },
+    { id: 'bridge-post', name: 'Bridge Finial Cap', tell: 'counterfeitHue', x: 492, y: 364, r: 30, caption: 'Gilded crimson bridge finial turned jade turquoise', hint: 'Look at the carved post on the right garden bridge.' },
+    { id: 'garden-koi', name: 'Garden Pond Koi', tell: 'mirroredSilhouette', x: 204, y: 492, r: 34, caption: 'Orange koi turned pale gold swimming the opposite way', hint: 'Inspect the koi fish swimming in the foreground pond.' },
+    { id: 'stepping-stone', name: 'Floating Maple Leaf', tell: 'shiftedConstellation', x: 416, y: 494, r: 32, caption: 'A bright crimson maple leaf drifted onto the lotus pad', hint: 'Look near the right pond stepping stones.' },
   ],
   render(ctx, isVariant) {
     const ink = P.ink;
@@ -58,6 +62,8 @@ export const CH11_AUTUMN_TEA_PAVILION = {
     drawWoodPlank(ctx, 416, 166, 14, 206, '#8c5330', '#5c341b', 1106, ink);
     drawWoodPlank(ctx, 112, 366, 376, 18, '#965c36', '#633a1f', 1107, ink);
     drawPagodaEave(ctx, 142, 108, 316, 62, '#3a424d', '#e5be66', ink);
+    // DIFF #3: Pavilion Ridge Seal at (300, 128)
+    drawWaxSealPlaque(ctx, 300, 128, isVariant ? '#238c84' : '#c4343c', '#ffe17a', isVariant, ink);
 
     // DIFF #3: Left Pavilion Lantern at (222, 184)
     ctx.save();
@@ -90,6 +96,8 @@ export const CH11_AUTUMN_TEA_PAVILION = {
     // Low Cedar Tea Table & DIFF #6: Porcelain Teapot at (300, 332)
     drawWoodPlank(ctx, 238, 344, 124, 12, '#7d4928', '#522e17', 1110, ink);
     drawTeapot(ctx, 300, 332, isVariant, ink);
+    // DIFF #8: Veranda Tea Cups Count at (382, 344)
+    drawCountedMugs(ctx, 382, 352, isVariant ? 3 : 2, isVariant ? '#38b89a' : '#c95c3c', '#f5d273', ink);
 
     // DIFF #7: Veranda Bonsai Tree at (124, 344)
     inkRect(ctx, 106, 354, 36, 13, '#3b5873', ink, 1.3, 2);

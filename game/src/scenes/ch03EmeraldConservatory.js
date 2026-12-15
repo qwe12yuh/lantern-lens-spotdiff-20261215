@@ -12,7 +12,7 @@ import {
 } from '../art/botanicalAndFaunaKit.js';
 import { CHAPTER_PALETTES, drawLightShaft } from '../art/lightingAndPalettes.js';
 import { applyPaperFinish, drawStar, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
-import { drawWateringCan } from '../art/propsAndRelicsKit.js';
+import { drawBrassLantern, drawWateringCan } from '../art/propsAndRelicsKit.js';
 import { PLATE_H, PLATE_W } from '../config.js';
 
 const P = CHAPTER_PALETTES.conservatory;
@@ -22,20 +22,23 @@ export const CH03_EMERALD_CONSERVATORY = {
   roman: 'III',
   title: 'Emerald Sunlit Conservatory',
   subtitle: 'Victorian glasshouse dome, feathery palms, specimen orchids, and darting koi.',
+  culpritId: 'alchemist',
   paletteName: P.name,
   paletteAccent: P.accent,
-  timeLimit: 120,
+  timeLimit: 125,
   diffs: [
-    { id: 'dome-finial', name: 'Glass Dome Finial', mutation: 'swapped', x: 300, y: 68, r: 30, caption: 'Cupola sunburst weathervane swapped for an emerald spire', hint: 'Inspect the cupola finial atop the glass dome.' },
-    { id: 'hanging-basket', name: 'Hanging Fern Blossoms', mutation: 'recolored', x: 132, y: 158, r: 32, caption: 'Hanging magenta fuchsia bells shifted into gold marigolds', hint: 'Compare the flowers in the left hanging planter.' },
-    { id: 'morpho-butterfly', name: 'Fluttering Butterfly', mutation: 'recolored', x: 468, y: 160, r: 32, caption: 'An orange monarch butterfly became an electric-blue morpho', hint: 'Look at the butterfly near the right palms.' },
-    { id: 'fountain-bird', name: 'Fountain Songbird', mutation: 'swapped', x: 300, y: 264, r: 32, caption: 'The turquoise fountain songbird gave way to a pink lotus spout', hint: 'Examine the upper tier of the stone fountain.' },
-    { id: 'rose-trellis', name: 'Climbing Palm Roses', mutation: 'vanished', x: 530, y: 274, r: 30, caption: 'A cluster of climbing crimson roses vanished from the palm', hint: 'Check the right lush palm canopy.' },
-    { id: 'specimen-jar', name: 'Botanical Bell Jar', mutation: 'swapped', x: 102, y: 342, r: 32, caption: 'Pink orchid under the bell jar morphed into spotted toadstools', hint: 'Inspect inside the glass cloche on the potting bench.' },
-    { id: 'watering-can', name: 'Copper Watering Can', mutation: 'flipped', x: 178, y: 448, r: 34, caption: 'Copper watering can flipped left with a turquoise enamel band', hint: 'Compare the watering can beside the bench.' },
-    { id: 'mosaic-medallion', name: 'Mosaic Floor Rosette', mutation: 'swapped', x: 506, y: 410, r: 32, caption: 'Terracotta floor sunburst swapped to a cobalt diamond inlay', hint: 'Check the tile medallion on the right path.' },
-    { id: 'koi-pond', name: 'Koi Fish & Lotus', mutation: 'flipped', x: 380, y: 480, r: 36, caption: 'Vermilion koi reversed course beneath a sunlit yellow lotus', hint: 'Look closely inside the foreground koi pond.' },
-    { id: 'garden-trowel', name: 'Terracotta Seedling Pot', mutation: 'shifted', x: 86, y: 514, r: 30, caption: 'A glazed seedling pot shifted beside the front fern', hint: 'Check the lower-left limestone tiles.' },
+    { id: 'dome-finial', name: 'Glass Dome Finial', tell: 'swappedCrest', x: 300, y: 68, r: 30, caption: 'Cupola sunburst weathervane swapped for an emerald spire', hint: 'Inspect the cupola finial atop the glass dome.' },
+    { id: 'right-dome-lamp', name: 'Glasshouse Eave Lantern', tell: 'snuffedFlame', x: 542, y: 104, r: 26, caption: 'The upper glasshouse brass lantern dimmed behind slate glass', hint: 'Check the lantern hanging near the upper-right glass pane.' },
+    { id: 'hanging-basket', name: 'Hanging Fern Blossoms', tell: 'counterfeitHue', x: 132, y: 158, r: 32, caption: 'Hanging magenta fuchsia bells shifted into gold marigolds', hint: 'Compare the flowers in the left hanging planter.' },
+    { id: 'morpho-butterfly', name: 'Fluttering Butterfly', tell: 'counterfeitHue', x: 468, y: 160, r: 32, caption: 'An orange monarch butterfly became an electric-blue morpho', hint: 'Look at the butterfly near the right palms.' },
+    { id: 'fountain-bird', name: 'Fountain Songbird', tell: 'swappedCrest', x: 300, y: 264, r: 32, caption: 'The turquoise fountain songbird gave way to a pink lotus spout', hint: 'Examine the upper tier of the stone fountain.' },
+    { id: 'rose-trellis', name: 'Climbing Palm Roses', tell: 'missingRelic', x: 530, y: 274, r: 30, caption: 'A cluster of climbing crimson roses vanished from the palm', hint: 'Check the right lush palm canopy.' },
+    { id: 'specimen-jar', name: 'Botanical Bell Jar', tell: 'swappedCrest', x: 102, y: 342, r: 32, caption: 'Pink orchid under the bell jar morphed into spotted toadstools', hint: 'Inspect inside the glass cloche on the potting bench.' },
+    { id: 'bench-books', name: 'Lower Bench Herbarium', tell: 'displacedShadow', x: 74, y: 410, r: 26, caption: 'Shaded seed packets shifted to a cobalt botanical journal', hint: 'Check the lower shelf underneath the wooden potting bench.' },
+    { id: 'watering-can', name: 'Copper Watering Can', tell: 'mirroredSilhouette', x: 178, y: 448, r: 34, caption: 'Copper watering can flipped left with a turquoise enamel band', hint: 'Compare the watering can beside the bench.' },
+    { id: 'mosaic-medallion', name: 'Mosaic Floor Rosette', tell: 'invertedEmblem', x: 506, y: 410, r: 32, caption: 'Terracotta floor sunburst swapped to a cobalt diamond inlay', hint: 'Check the tile medallion on the right path.' },
+    { id: 'koi-pond', name: 'Koi Fish & Lotus', tell: 'mirroredSilhouette', x: 380, y: 480, r: 36, caption: 'Vermilion koi reversed course beneath a sunlit yellow lotus', hint: 'Look closely inside the foreground koi pond.' },
+    { id: 'garden-trowel', name: 'Terracotta Seedling Pot', tell: 'shiftedConstellation', x: 86, y: 514, r: 30, caption: 'A glazed seedling pot shifted beside the front fern', hint: 'Check the lower-left limestone tiles.' },
   ],
   render(ctx, isVariant) {
     const ink = P.ink;
@@ -157,6 +160,20 @@ export const CH03_EMERALD_CONSERVATORY = {
       ink
     );
 
+    // DIFF #2: Upper Right Glasshouse Brass Lantern at (542, 104)
+    ctx.strokeStyle = '#38574c';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(542, 60);
+    ctx.lineTo(542, 92);
+    ctx.stroke();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(542, 104, 25, 0, Math.PI * 2);
+    ctx.clip();
+    drawBrassLantern(ctx, 542, 106, 0.92, !isVariant, '#ffe58f', 22, ink);
+    ctx.restore();
+
     // DIFF #3: Butterfly at (468, 160)
     drawButterfly(ctx, 468, 160, isVariant ? '#2287e6' : '#f28424', isVariant ? '#7ce6ff' : '#ffd25a', isVariant ? 0.34 : -0.26, 1, ink);
 
@@ -247,6 +264,14 @@ export const CH03_EMERALD_CONSERVATORY = {
     drawWoodPlank(ctx, 162, 374, 12, 82, '#6e472b', '#472c1a', 311, ink);
     drawWoodPlank(ctx, 26, 364, 158, 13, '#9c6841', '#6e4629', 312, ink);
     drawWoodPlank(ctx, 36, 420, 136, 9, '#825433', '#5c3920', 313, ink);
+    // DIFF #8: Lower Bench Herbarium Stack at (74, 410)
+    if (isVariant) {
+      inkRect(ctx, 56, 404, 36, 15, '#2b5ea8', '#f2cf78', 1.3, 2);
+      inkCircle(ctx, 74, 411, 4, '#ffe17a', ink, 0.9);
+    } else {
+      inkRect(ctx, 58, 408, 16, 11, '#f2e0b8', ink, 1.1, 1.5);
+      inkRect(ctx, 76, 405, 16, 14, '#d96b43', ink, 1.1, 1.5);
+    }
     drawCeramicPot(ctx, 54, 364, 22, 18, '#c76843', '#df855e', ink);
     drawFoliageCluster(ctx, 54, 340, 14, 12, ['#1e5733', '#3a8c52', '#70bf74'], 315, ink);
     drawCeramicPot(ctx, 152, 364, 20, 16, '#487f7c', '#68a39f', ink);

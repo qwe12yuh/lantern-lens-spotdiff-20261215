@@ -14,20 +14,23 @@ export const CH04_STARLIGHT_OBSERVATORY = {
   roman: 'IV',
   title: 'Starlight Observatory Loft',
   subtitle: 'Velvet midnight skylight, brass astrolabes, moonlit charts, and candlelight.',
+  culpritId: 'scribe',
   paletteName: P.name,
   paletteAccent: P.accent,
   timeLimit: 125,
   diffs: [
-    { id: 'crescent-moon', name: 'Skylight Crescent Moon', mutation: 'flipped', x: 246, y: 90, r: 32, caption: 'The waxing amber moon flipped to a silver waning crescent', hint: 'Check the moon inside the circular skylight.' },
-    { id: 'constellation-star', name: 'Star Constellation', mutation: 'swapped', x: 380, y: 112, r: 32, caption: 'Golden Cassiopeia arc rewrote into a cyan star pentagon', hint: 'Compare the constellation lines on the right skylight.' },
-    { id: 'barn-owl', name: 'Perched Barn Owl', mutation: 'hiddenDetail', x: 110, y: 172, r: 32, caption: 'Snowy owl closed its eyes and donned a crimson scarf', hint: 'Inspect the owl on the left timber beam.' },
-    { id: 'hanging-astrolabe', name: 'Brass Astrolabe', mutation: 'rotated', x: 502, y: 182, r: 32, caption: 'Brass astrolabe pointer rotated above an emerald tassel', hint: 'Check the astrolabe hanging from the right rafter.' },
-    { id: 'almanac-book', name: 'Celestial Almanac', mutation: 'recolored', x: 68, y: 262, r: 32, caption: 'A crimson star almanac turned emerald on the loft shelf', hint: 'Inspect the left wall bookshelf.' },
-    { id: 'brass-telescope', name: 'Refractor Telescope', mutation: 'recolored', x: 474, y: 298, r: 34, caption: 'Burnished brass telescope shifted cobalt without its finder', hint: 'Compare the tripod telescope on the right.' },
-    { id: 'planetary-orrery', name: 'Planetary Orrery', mutation: 'rotated', x: 168, y: 330, r: 34, caption: 'Ringed Saturn orbited to the opposite arm of the orrery', hint: 'Examine the planets on the brass desk orrery.' },
-    { id: 'compass-rose', name: 'Chart Compass Rose', mutation: 'swapped', x: 312, y: 420, r: 34, caption: 'Crimson compass rose turned into a cobalt mariner star', hint: 'Look closely at the compass rose on the map.' },
-    { id: 'triple-candles', name: 'Brass Candelabra', mutation: 'glowRemoved', x: 90, y: 462, r: 34, caption: 'The center candelabra flame snuffed out in silver smoke', hint: 'Count the lit flames on the left candlestick.' },
-    { id: 'inkwell-quill', name: 'Inkwell & Feather Quill', mutation: 'flipped', x: 488, y: 468, r: 34, caption: 'Ivory quill leaned left in crimson beside an emerald seal', hint: 'Check the quill pen and wax seal on the right desk.' },
+    { id: 'crescent-moon', name: 'Skylight Crescent Moon', tell: 'mirroredSilhouette', x: 246, y: 90, r: 32, caption: 'The waxing amber moon flipped to a silver waning crescent', hint: 'Check the moon inside the circular skylight.' },
+    { id: 'constellation-star', name: 'Star Constellation', tell: 'shiftedConstellation', x: 380, y: 112, r: 32, caption: 'Golden Cassiopeia arc rewrote into a cyan star pentagon', hint: 'Compare the constellation lines on the right skylight.' },
+    { id: 'barn-owl', name: 'Perched Barn Owl', tell: 'displacedShadow', x: 110, y: 172, r: 32, caption: 'Snowy owl closed its eyes and donned a crimson scarf', hint: 'Inspect the owl on the left timber beam.' },
+    { id: 'hanging-astrolabe', name: 'Brass Astrolabe', tell: 'mechanicalReversal', x: 502, y: 182, r: 30, caption: 'Brass astrolabe pointer rotated above an emerald tassel', hint: 'Check the astrolabe hanging from the right rafter.' },
+    { id: 'wall-starchart', name: 'Framed Star Chart', tell: 'alteredInscription', x: 460, y: 238, r: 24, caption: 'Framed hemisphere star chart changed to a crimson nebula star', hint: 'Inspect the framed print hanging above the telescope.' },
+    { id: 'almanac-book', name: 'Celestial Almanac', tell: 'counterfeitHue', x: 68, y: 262, r: 32, caption: 'A crimson star almanac turned emerald on the loft shelf', hint: 'Inspect the left wall bookshelf.' },
+    { id: 'brass-telescope', name: 'Refractor Telescope', tell: 'mechanicalReversal', x: 474, y: 298, r: 32, caption: 'Burnished brass telescope shifted cobalt without its finder', hint: 'Compare the tripod telescope on the right.' },
+    { id: 'planetary-orrery', name: 'Planetary Orrery', tell: 'timepieceSlip', x: 168, y: 330, r: 34, caption: 'Ringed Saturn orbited to the opposite arm of the orrery', hint: 'Examine the planets on the brass desk orrery.' },
+    { id: 'compass-rose', name: 'Chart Compass Rose', tell: 'invertedEmblem', x: 312, y: 420, r: 32, caption: 'Crimson compass rose turned into a cobalt mariner star', hint: 'Look closely at the compass rose on the map.' },
+    { id: 'triple-candles', name: 'Brass Candelabra', tell: 'snuffedFlame', x: 90, y: 462, r: 34, caption: 'The center candelabra flame snuffed out in silver smoke', hint: 'Count the lit flames on the left candlestick.' },
+    { id: 'chart-caravel', name: 'Chart Sailing Caravel', tell: 'mirroredSilhouette', x: 352, y: 486, r: 24, caption: 'Etched sailing caravel on the parchment chart turned westward', hint: 'Look at the tiny ship drawn near the bottom of the map.' },
+    { id: 'inkwell-quill', name: 'Inkwell & Feather Quill', tell: 'mirroredSilhouette', x: 488, y: 468, r: 34, caption: 'Ivory quill leaned left in crimson beside an emerald seal', hint: 'Check the quill pen and wax seal on the right desk.' },
   ],
   render(ctx, isVariant) {
     const ink = P.ink;
@@ -62,11 +65,15 @@ export const CH04_STARLIGHT_OBSERVATORY = {
     ctx.fill();
     ctx.stroke();
 
-    // Framed celestial hemisphere print on right wall
-    inkRect(ctx, 434, 222, 52, 34, '#6e452a', ink, 1.4, 2);
-    inkRect(ctx, 439, 227, 42, 24, '#e6d3ab', ink, 1);
-    inkCircle(ctx, 451, 239, 8, null, '#2d4675', 1);
-    inkCircle(ctx, 469, 239, 8, null, '#2d4675', 1);
+    // DIFF #5: Framed celestial hemisphere print on right wall at (460, 238)
+    inkRect(ctx, 439, 224, 42, 28, '#6e452a', ink, 1.4, 2);
+    inkRect(ctx, 443, 228, 34, 20, isVariant ? '#203259' : '#e6d3ab', ink, 1);
+    if (isVariant) {
+      drawStar(ctx, 460, 238, 6, 8, 3.5, '#ff6e78', '#ffe17a', 0.9);
+    } else {
+      inkCircle(ctx, 452, 238, 6.5, null, '#2d4675', 1.2);
+      inkCircle(ctx, 468, 238, 6.5, null, '#2d4675', 1.2);
+    }
 
     // 2. Vast Circular Observatory Skylight
     ctx.save();
@@ -277,15 +284,21 @@ export const CH04_STARLIGHT_OBSERVATORY = {
       ctx.strokeStyle = '#5c4630';
       ctx.stroke();
     }
-    inkPoly(ctx, [[342, 488], [360, 488], [356, 494], [346, 494]], '#6b4d32', null, 0);
+    // DIFF #11: Etched Sailing Caravel at (352, 486)
+    ctx.save();
+    ctx.translate(352, 488);
+    if (isVariant) ctx.scale(-1, 1);
+    inkPoly(ctx, [[-11, 2], [11, 2], [7, 8], [-7, 8]], isVariant ? '#9c2c38' : '#6b4d32', ink, 1);
     ctx.beginPath();
-    ctx.moveTo(351, 488);
-    ctx.lineTo(351, 472);
-    ctx.quadraticCurveTo(359, 478, 351, 484);
-    ctx.fillStyle = '#fff5dc';
+    ctx.moveTo(0, 2);
+    ctx.lineTo(0, -16);
+    ctx.quadraticCurveTo(12, -9, 0, -2);
+    ctx.fillStyle = isVariant ? '#9be0ff' : '#fff5dc';
     ctx.fill();
     ctx.strokeStyle = '#5c422a';
+    ctx.lineWidth = 1.2;
     ctx.stroke();
+    ctx.restore();
     ctx.strokeStyle = '#9c362e';
     ctx.lineWidth = 1.6;
     ctx.setLineDash([4, 4]);

@@ -1,126 +1,141 @@
-// Top Museum Brass HUD Controller: lantern pips, remaining counter, mode pill, timer & action controls.
+// Top Museum HUD Controller: Chapter/Atlas badge, Found/Remaining pips, Burning Oil-Wick bar,
+// Score/Streak, 3-Spectrum Loupe selector, Shutter-Blink, Undo, Hint, Pause, Audio & Restart.
 
 import { RULES } from '../config.js';
-import { createAtlasAndModeModal } from './atlasAndModeModal.js';
-import { createDiscoveryLogBar } from './discoveryLogBar.js';
+import { getLensSpectrum } from '../systems/dualPanelLoupeAndSpectralLens.js';
 
-function formatClock(sec, timed) {
-  if (!timed) return 'ZEN ∞';
+function formatClock(sec) {
   const s = Math.max(0, Math.ceil(sec));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-export function createHudController(engine, audio, onSelectChapter) {
+export function createHudController(engine, audio, onRefreshAll) {
   const els = {
-    chapterTitle: document.getElementById('hud-chapter'),
+    atlasBtn: document.getElementById('btn-atlas'),
+    atlasCounter: document.getElementById('hud-atlas-counter'),
+    chapterTitle: document.getElementById('hud-chapter-title'),
     modePill: document.getElementById('hud-mode-pill'),
-    counterText: document.getElementById('hud-counter-text'),
-    lanternPips: document.getElementById('hud-lantern-pips'),
-    timerWrap: document.getElementById('timer-wrap'),
-    timerFill: document.getElementById('timer-fill'),
-    timerReadout: document.getElementById('hud-timer'),
-    score: document.getElementById('hud-score'),
-    streak: document.getElementById('hud-streak'),
-    hints: document.getElementById('hud-hints'),
-    btnHint: document.getElementById('btn-hint'),
-    btnLoupe: document.getElementById('btn-loupe'),
-    btnPause: document.getElementById('btn-pause'),
-    btnAudio: document.getElementById('btn-audio'),
-    btnRestart: document.getElementById('btn-restart'),
-    btnAtlas: document.getElementById('btn-atlas'),
+    foundLabel: document.getElementById('hud-found-label'),
+    wickPips: document.getElementById('hud-wick-pips'),
+    timerBar: document.getElementById('hud-timer-fill'),
+    timerText: document.getElementById('hud-timer-text'),
+    timerWrap: document.getElementById('hud-timer-wrap'),
+    scoreVal: document.getElementById('hud-score'),
+    streakBadge: document.getElementById('hud-streak'),
+    hintBtn: document.getElementById('btn-hint'),
+    loupeBtn: document.getElementById('btn-loupe'),
+    lensBtn: document.getElementById('btn-lens'),
+    blinkBtn: document.getElementById('btn-blink'),
+    undoBtn: document.getElementById('btn-undo'),
+    pauseBtn: document.getElementById('btn-pause'),
+    muteBtn: document.getElementById('btn-mute'),
+    restartBtn: document.getElementById('btn-restart'),
   };
 
-  let lastChapterId = null;
+  let lastPipChapterId = '';
 
-  const logBar = createDiscoveryLogBar(engine, audio, onSelectChapter);
-  const modal = createAtlasAndModeModal(engine, onSelectChapter, sync);
-
-  els.btnHint.addEventListener('click', () => {
-    audio.unlock();
-    engine.triggerHint();
-    sync();
-  });
-  els.btnLoupe.addEventListener('click', () => {
-    audio.unlock();
-    engine.toggleLoupe();
-    sync();
-  });
-  els.btnPause.addEventListener('click', () => {
-    audio.unlock();
-    engine.togglePause();
-    sync();
-  });
-  els.btnAudio.addEventListener('click', () => {
-    audio.toggleMute();
-    sync();
-  });
-  els.btnRestart.addEventListener('click', () => {
-    audio.unlock();
-    engine.loadChapter(engine.state.chapterIndex, { preserveScore: true });
-    sync();
-  });
-  els.btnAtlas.addEventListener('click', () => {
-    audio.unlock();
-    engine.toggleAtlas();
-    sync();
-  });
-
-  function rebuildLanternPips(count) {
-    els.lanternPips.innerHTML = '';
-    for (let i = 0; i < count; i++) {
-      const pip = document.createElement('span');
-      pip.className = 'lantern-pip';
-      els.lanternPips.appendChild(pip);
-    }
+  function ensurePips(count) {
+    if (lastPipChapterId === engine.state.chapter.id && els.wickPips.childElementCount === count) return;
+    lastPipChapterId = engine.state.chapter.id;
+    els.wickPips.innerHTML = Array.from({ length: count }, (_, i) => `<span class="wick-pip" data-idx="${i}"></span>`).join('');
   }
 
-  function sync() {
+  function update() {
     const { state } = engine;
     const ch = state.chapter;
     const mode = engine.getActiveMode();
-    const foundCount = state.foundIds.size;
-    const totalCount = ch.diffs.length;
-    const remaining = totalCount - foundCount;
+    const total = ch.diffs.length;
+    const found = state.foundIds.size;
+    const remaining = total - found;
+    const atlas = engine.getAtlasSummary();
 
-    if (lastChapterId !== ch.id) {
-      lastChapterId = ch.id;
-      rebuildLanternPips(totalCount);
+    els.atlasCounter.textContent = `${atlas.foundSlips}/${atlas.totalSlips} SLIPS · 20 CH · 6 FORGERS`;
+    els.chapterTitle.textContent = `CH. ${ch.roman} · ${ch.title}`;
+    els.modePill.textContent = mode.id === 'daily' ? state.dailyCaseCode : mode.label.toUpperCase();
+    els.foundLabel.textContent = `${found}/${total} FOUND · ${remaining} LEFT`;
+
+    ensurePips(total);
+    const pipNodes = els.wickPips.children;
+    for (let i = 0; i < pipNodes.length; i++) {
+      pipNodes[i].classList.toggle('lit', i < found);
     }
 
-    els.chapterTitle.textContent = `${ch.roman} · ${ch.title}`;
-    els.modePill.textContent = `${mode.label.toUpperCase()} · 12 CH · 4 MODES`;
-    els.counterText.textContent =
-      remaining === 0 ? `${foundCount} / ${totalCount} FOUND · ALL CLEAR!` : `${foundCount} / ${totalCount} FOUND · ${remaining} REMAINING`;
+    if (mode.timed) {
+      const pct = Math.max(0, Math.min(100, (state.timeLeft / Math.max(1, state.timeLimit)) * 100));
+      els.timerBar.style.width = `${pct.toFixed(1)}%`;
+      els.timerText.textContent = formatClock(state.timeLeft);
+      const urgent = state.timeLeft <= RULES.urgencyThresholdSec;
+      const warn = !urgent && state.timeLeft <= RULES.warningThresholdSec;
+      els.timerWrap.classList.toggle('urgent', urgent);
+      els.timerWrap.classList.toggle('warn', warn);
+      els.timerWrap.classList.remove('zen');
+    } else {
+      els.timerBar.style.width = '100%';
+      els.timerText.textContent = '∞ ZEN';
+      els.timerWrap.classList.remove('urgent', 'warn');
+      els.timerWrap.classList.add('zen');
+    }
 
-    const pips = els.lanternPips.children;
-    for (let i = 0; i < pips.length; i++) pips[i].classList.toggle('lit', i < foundCount);
+    els.scoreVal.textContent = state.score.toLocaleString();
+    els.streakBadge.textContent = state.streak >= 2 ? `×${state.streak}` : '×1';
+    els.streakBadge.classList.toggle('hot', state.streak >= 3);
 
-    const pct = mode.timed ? Math.max(0, Math.min(100, (state.timeLeft / Math.max(1, state.timeLimit)) * 100)) : 100;
-    els.timerFill.style.width = `${pct.toFixed(1)}%`;
-    els.timerReadout.textContent = formatClock(state.timeLeft, mode.timed);
-    els.timerWrap.classList.toggle('urgent', mode.timed && state.timeLeft <= RULES.urgencyThresholdSec && state.phase === 'playing');
-    els.timerWrap.classList.toggle(
-      'warning',
-      mode.timed && state.timeLeft > RULES.urgencyThresholdSec && state.timeLeft <= RULES.warningThresholdSec && state.phase === 'playing'
-    );
+    els.hintBtn.textContent = `✦ HINT (${state.hintsLeft})`;
+    els.hintBtn.disabled = state.hintsLeft <= 0 || state.phase !== 'playing';
 
-    els.score.textContent = state.score.toLocaleString('en-US');
-    const streakShown = Math.max(1, state.streak);
-    els.streak.textContent = `STREAK ×${streakShown}`;
-    els.streak.classList.toggle('hot', state.streak >= 2);
+    const loupeOn = engine.isLoupeVisible();
+    const lens = getLensSpectrum(state.lensMode);
+    els.loupeBtn.classList.toggle('active', loupeOn);
+    els.lensBtn.textContent = lens.shortLabel;
+    els.lensBtn.dataset.spectrum = lens.id;
 
-    els.hints.textContent = String(state.hintsLeft);
-    els.btnHint.disabled = state.hintsLeft <= 0 || state.phase !== 'playing';
-    els.btnHint.classList.toggle('active', Boolean(state.activeHint));
-    els.btnLoupe.classList.toggle('active', engine.isLoupeVisible());
-    els.btnPause.classList.toggle('active', state.phase === 'paused');
-    els.btnPause.textContent = state.phase === 'paused' ? '▶' : '❚❚';
-    els.btnAudio.textContent = audio.isMuted() ? '✕' : '♪';
-
-    logBar.sync();
-    modal.render();
+    els.blinkBtn.disabled = state.shutterBlinkCooldown > 0 || state.phase !== 'playing';
+    els.undoBtn.disabled = !engine.canUndo() || state.phase !== 'playing';
+    els.pauseBtn.textContent = state.phase === 'paused' ? '▶' : '❚❚';
+    els.muteBtn.textContent = audio.isMuted() ? '🔇' : '🔊';
   }
 
-  sync();
-  return { sync };
+  els.atlasBtn.addEventListener('click', () => {
+    engine.toggleAtlas();
+    onRefreshAll();
+  });
+  els.hintBtn.addEventListener('click', () => {
+    audio.unlock();
+    engine.triggerHint();
+    onRefreshAll();
+  });
+  els.loupeBtn.addEventListener('click', () => {
+    audio.unlock();
+    engine.toggleLoupe();
+    onRefreshAll();
+  });
+  els.lensBtn.addEventListener('click', () => {
+    audio.unlock();
+    engine.cycleLensMode();
+    onRefreshAll();
+  });
+  els.blinkBtn.addEventListener('click', () => {
+    audio.unlock();
+    engine.triggerShutterBlink();
+    onRefreshAll();
+  });
+  els.undoBtn.addEventListener('click', () => {
+    engine.undoLastFind();
+    onRefreshAll();
+  });
+  els.pauseBtn.addEventListener('click', () => {
+    engine.togglePause();
+    onRefreshAll();
+  });
+  els.muteBtn.addEventListener('click', () => {
+    audio.toggleMute();
+    onRefreshAll();
+  });
+  els.restartBtn.addEventListener('click', () => {
+    audio.unlock();
+    engine.loadChapter(engine.state.chapterIndex, { preserveScore: true });
+    onRefreshAll();
+  });
+
+  return { update };
 }

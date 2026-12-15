@@ -1,111 +1,88 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Lantern &amp; Lens — Atlas of Hidden Wonders</title>
-  <link rel="stylesheet" href="./styles.css" />
-</head>
-<body>
-  <div id="viewport-shell" class="viewport-shell">
-    <div id="stage-frame" class="stage-frame">
-      <!-- Top Museum Brass & Walnut HUD Bar (54px) -->
-      <header id="top-hud" class="top-hud">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lantern &amp; Lens: The Forger's Atlas</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="viewport-shell" class="viewport-shell">
+      <!-- Top 54px Museum Archivist HUD -->
+      <header class="hud-bar" role="banner">
         <div class="hud-left">
-          <button id="btn-atlas" class="brand-btn" type="button" title="Open 12-Chapter Expedition Atlas & 4 Modes (Tab)">
-            <span class="emblem-lantern" aria-hidden="true">◈</span>
-            <span class="brand-text">
-              <span class="brand-row">
-                <span class="brand-title">LANTERN &amp; LENS</span>
-                <span id="hud-mode-pill" class="mode-tag">EXPEDITION · 12 CH · 4 MODES</span>
-              </span>
-              <span id="hud-chapter" class="brand-chapter">I · Bookshop &amp; Apothecary Atelier</span>
+          <button id="btn-atlas" class="brand-atlas-btn" type="button" title="Open 20-Chapter Forger's Atlas &amp; Case Modes [Tab]">
+            <span class="brand-flame" aria-hidden="true">🕯</span>
+            <span class="brand-copy">
+              <span class="brand-title">LANTERN &amp; LENS</span>
+              <span id="hud-atlas-counter" class="brand-sub">0/240 SLIPS · 20 CH · 6 FORGERS</span>
             </span>
           </button>
+          <div class="chapter-meta">
+            <span id="hud-chapter-title" class="chapter-name">CH. I · Bookshop &amp; Apothecary Atelier</span>
+            <span id="hud-mode-pill" class="mode-badge">EXPEDITION</span>
+          </div>
         </div>
 
         <div class="hud-center">
-          <div id="remaining-badge" class="remaining-badge" aria-live="polite">
-            <span id="hud-counter-text" class="counter-text">0 / 10 FOUND · 10 REMAINING</span>
-            <span id="hud-lantern-pips" class="lantern-pips" aria-hidden="true"></span>
+          <div class="found-block">
+            <span id="hud-found-label" class="found-label">0/12 FOUND · 12 LEFT</span>
+            <div id="hud-wick-pips" class="wick-pips" aria-label="Relit oil lantern pips"></div>
           </div>
-          <div id="timer-wrap" class="timer-wrap">
-            <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
-            <span id="hud-timer" class="timer-readout">1:55</span>
+          <div id="hud-timer-wrap" class="timer-wrap" title="Burning Brass Oil-Lantern Wick">
+            <span class="wick-icon" aria-hidden="true">🔥</span>
+            <div class="timer-track"><div id="hud-timer-fill" class="timer-fill"></div></div>
+            <span id="hud-timer-text" class="timer-text">2:00</span>
+          </div>
+          <div class="score-block">
+            <span id="hud-score" class="score-val">0</span>
+            <span id="hud-streak" class="streak-pill">×1</span>
           </div>
         </div>
 
-        <div class="hud-right">
-          <div class="score-box">
-            <span id="hud-score" class="score-value">0</span>
-            <span id="hud-streak" class="streak-pill">STREAK ×1</span>
+        <div class="hud-actions">
+          <button id="btn-hint" class="tool-btn hint" type="button" title="Compass Hint Pulse [H]">✦ HINT (3)</button>
+          <div class="loupe-split">
+            <button id="btn-loupe" class="tool-btn loupe" type="button" title="Synchronized 2.4× Dual-Panel Loupe [L / Right-Click]">◎ LOUPE</button>
+            <button id="btn-lens" class="tool-btn lens" type="button" data-spectrum="daylight" title="Cycle 3 Spectral Lenses: Daylight / Oil-Lamp / 365nm UV [V]">DAYLIGHT</button>
           </div>
-          <button id="btn-hint" class="brass-btn" type="button" title="Hint Compass Pulse (H)">
-            <span class="btn-icon" aria-hidden="true">✦</span>
-            <span>HINT</span>
-            <span id="hud-hints" class="btn-badge">3</span>
-          </button>
-          <button id="btn-loupe" class="brass-btn" type="button" title="Live 2.4× Dual-Panel Loupe (L or Right-Click)">
-            <span class="btn-icon" aria-hidden="true">◎</span>
-            <span>LOUPE</span>
-          </button>
-          <button id="btn-pause" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause">❚❚</button>
-          <button id="btn-audio" class="icon-btn" type="button" title="Toggle Audio (M)" aria-label="Toggle Audio">♪</button>
-          <button id="btn-restart" class="icon-btn" type="button" title="Restart Chapter (R)" aria-label="Restart">↻</button>
+          <button id="btn-blink" class="tool-btn blink" type="button" title="Shutter-Blink Quick Compare [B]">◐ BLINK</button>
+          <button id="btn-undo" class="tool-btn icon" type="button" title="Undo Last Pin [Z]">↶</button>
+          <button id="btn-pause" class="tool-btn icon" type="button" title="Pause Oil Wick [P]">❚❚</button>
+          <button id="btn-mute" class="tool-btn icon" type="button" title="Toggle Web Audio Foley [M]">🔊</button>
+          <button id="btn-restart" class="tool-btn icon" type="button" title="Restart Plate [R]">↻</button>
         </div>
       </header>
 
-      <!-- Main Twin-Panel Canvas Stage (1280 × 618) -->
-      <main id="canvas-stage" class="canvas-stage">
-        <canvas id="game-canvas" width="1280" height="618" tabindex="0" aria-label="Lantern and Lens twin illustration plates"></canvas>
+      <!-- Central 1280x602 Twin-Plate Exhibition Canvas Stage -->
+      <main class="stage-wrap">
+        <canvas id="stage-canvas" width="1280" height="602" aria-label="Twin Archival Comparison Plates"></canvas>
 
-        <!-- Dual-Column Chapter Complete & 12-Chapter Expedition Atlas Modal -->
-        <section id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-          <div class="modal-card">
-            <div class="modal-cols">
-              <div class="modal-col-left">
-                <div class="modal-ornament">❖ ─── ◈ ─── ❖</div>
-                <p id="modal-eyebrow" class="modal-eyebrow">CHAPTER CLEARED</p>
-                <h2 id="modal-title" class="modal-title">Canal-Side Patisserie</h2>
-                <p id="modal-subtitle" class="modal-subtitle">Every variation catalogued across both plates.</p>
-                <div id="modal-stars" class="modal-stars">★★★ 3-STAR RATING</div>
-                <div id="modal-stats" class="modal-stats"></div>
-                <div id="modal-recap" class="modal-recap"></div>
-                <div id="modal-actions" class="modal-actions"></div>
-              </div>
-
-              <div class="modal-col-right">
-                <div class="panel-heading">
-                  <span>4 PLAYABLE MODES</span>
-                  <span id="modal-difficulties" class="tier-strip"></span>
-                </div>
-                <div id="modal-modes" class="mode-strip"></div>
-
-                <div class="panel-heading atlas-heading">
-                  <span>12-CHAPTER EXPEDITION ATLAS</span>
-                  <span>120 WONDERS</span>
-                </div>
-                <div id="modal-atlas-grid" class="atlas-grid"></div>
-              </div>
-            </div>
+        <!-- Prescriptive Miss-Audit Toast (only shown on wrong click with directional compass lead) -->
+        <div id="miss-audit-banner" class="miss-audit-banner hidden" role="status" aria-live="polite">
+          <span id="miss-audit-bearing" class="miss-audit-bearing">🧭 NE</span>
+          <div class="miss-audit-copy">
+            <div id="miss-audit-title" class="miss-audit-title">-5s Wick Soot · No Forgery Here</div>
+            <div id="miss-audit-advice" class="miss-audit-advice">Warm lead NE toward upper-right sector.</div>
           </div>
-        </section>
+        </div>
       </main>
 
-      <!-- Bottom Narrated Discovery Log & 12-Chapter Ribbon (48px) -->
-      <footer id="bottom-ribbon" class="bottom-ribbon">
-        <div class="ribbon-top">
-          <span id="hud-atlas-progress" class="atlas-progress">ATLAS: 0 / 120 WONDERS</span>
-          <span class="ribbon-sep">│</span>
-          <div id="hud-log-strip" class="log-strip" aria-live="polite"></div>
-        </div>
-        <div class="ribbon-bottom">
-          <nav id="chapter-tabs" class="chapter-tabs" aria-label="12 Chapters"></nav>
-          <span class="controls-hint">Click / Space · Right-Click or L: 2.4× Loupe · H: Hint · P: Pause · Tab: Atlas</span>
+      <!-- Bottom 64px Live 6-Forger Deduction Strip + Narrated Evidence Log -->
+      <footer class="dossier-bar">
+        <div id="forger-suspect-strip" class="forger-suspect-strip" aria-label="6 Guild Forgers Live Deduction Strip"></div>
+        <div class="evidence-log-wrap">
+          <div id="discovery-log-feed" class="discovery-log-feed"></div>
+          <div class="shortcut-hint">Click/Space Spot · L Loupe · V 3-Lens · B Blink · H Hint · Z Undo · Tab Atlas</div>
         </div>
       </footer>
+
+      <!-- Forger's Atlas, 6 Guild Forger Portraits & Case-Closed Verdict Modal -->
+      <div id="atlas-modal" class="atlas-modal hidden" role="dialog" aria-modal="true" aria-label="The Forger's Atlas">
+        <div id="atlas-card" class="atlas-card"></div>
+      </div>
     </div>
-  </div>
-  <script type="module" src="./src/main.js"></script>
-</body>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
 </html>

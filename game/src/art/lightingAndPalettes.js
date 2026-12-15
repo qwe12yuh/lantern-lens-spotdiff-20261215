@@ -1,4 +1,4 @@
-// Twelve distinct atmospheric color palettes and volumetric light-beam/glow helpers.
+// Twenty distinct atmospheric color palettes and volumetric light-beam/glow helpers.
 
 export const CHAPTER_PALETTES = Object.freeze({
   atelier: { name: 'Warm Amber Mahogany', accent: '#f0b857', ink: '#291b14', vignette: 'rgba(26,14,7,0.28)' },
@@ -13,6 +13,14 @@ export const CHAPTER_PALETTES = Object.freeze({
   coralLibrary: { name: 'Abyssal Teal & Pearl', accent: '#4fd9d0', ink: '#112933', vignette: 'rgba(6,24,34,0.32)' },
   teaPavilion: { name: 'Maple Scarlet & Cedar', accent: '#e86843', ink: '#291914', vignette: 'rgba(28,14,10,0.24)' },
   skyship: { name: 'Sunset Cloudsea Gold', accent: '#f7c159', ink: '#221b2b', vignette: 'rgba(24,14,22,0.26)' },
+  lighthouseKeep: { name: 'Storm Brass & Seafoam', accent: '#56c7d9', ink: '#172330', vignette: 'rgba(10,18,28,0.30)' },
+  glassblower: { name: 'Murano Furnace Crimson', accent: '#ff7a4d', ink: '#261714', vignette: 'rgba(28,12,8,0.28)' },
+  astrolabeVault: { name: 'Deep Prussian & Gold', accent: '#62a4f5', ink: '#111b2e', vignette: 'rgba(6,14,30,0.34)' },
+  cableFoundry: { name: 'Glacier Slate & Ember', accent: '#e8904a', ink: '#1a202c', vignette: 'rgba(14,18,26,0.28)' },
+  clipperCabin: { name: 'Teak Porcelain & Jade', accent: '#59c9a5', ink: '#241811', vignette: 'rgba(22,12,8,0.28)' },
+  amberFossil: { name: 'Honey Resin & Moss', accent: '#f0b23c', ink: '#241a10', vignette: 'rgba(26,16,6,0.26)' },
+  telegraphPost: { name: 'Verdigris Copper & Spark', accent: '#52e0c4', ink: '#1b2126', vignette: 'rgba(14,18,24,0.30)' },
+  cartographerDome: { name: 'Gilded Celestial Vault', accent: '#ffd466', ink: '#181a2c', vignette: 'rgba(10,10,24,0.32)' },
 });
 
 export function drawWarmGlow(ctx, x, y, r, inner = 'rgba(255,224,140,0.55)', mid = 'rgba(255,190,85,0.16)') {

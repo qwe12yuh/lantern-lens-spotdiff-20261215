@@ -4,6 +4,7 @@ import { drawStoneWall, drawWoodPlank } from '../art/architecturePrimitives.js';
 import { drawBarnOwl } from '../art/botanicalAndFaunaKit.js';
 import { CHAPTER_PALETTES, drawLightShaft, drawWarmGlow } from '../art/lightingAndPalettes.js';
 import { applyPaperFinish, drawStar, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
+import { drawCountedCandles } from '../art/forensicDetailsKit.js';
 import { drawBookRow, drawCrystalCluster, drawHourglass, drawPotionBottle, drawSkeletonKey } from '../art/propsAndRelicsKit.js';
 import { PLATE_H, PLATE_W } from '../config.js';
 
@@ -14,20 +15,23 @@ export const CH07_ALCHEMIST_VAULT = {
   roman: 'VII',
   title: "Violet Alchemist's Vault",
   subtitle: 'Amethyst stone arches, crystal alembics, glowing elixirs, and arcane grimoires.',
+  culpritId: 'alchemist',
   paletteName: P.name,
   paletteAccent: P.accent,
   timeLimit: 125,
   diffs: [
-    { id: 'vault-sigil', name: 'Archway Moon Sigil', mutation: 'swapped', x: 300, y: 76, r: 30, caption: 'Gilded sun sigil above the vault swapped to an amethyst crescent', hint: 'Check the carved emblem at the top of the stone arch.' },
-    { id: 'upper-crystal', name: 'Amethyst Crystal Cluster', mutation: 'recolored', x: 112, y: 136, r: 32, caption: 'Violet crystal shards turned luminous emerald on the rack', hint: 'Inspect the upper-left apothecary shelf.' },
-    { id: 'vault-owl', name: 'Alchemist Familiar Owl', mutation: 'hiddenDetail', x: 488, y: 138, r: 32, caption: 'The vault owl tucked its eyes shut with a crimson ribbon', hint: 'Look at the owl perched on the upper-right shelf.' },
-    { id: 'key-ring', name: 'Iron Vault Key', mutation: 'vanished', x: 204, y: 214, r: 28, caption: 'A gilded skeleton key vanished from the stone pillar hook', hint: 'Check the left stone archway column.' },
-    { id: 'elixir-rack', name: 'Emerald Elixir Flask', mutation: 'glowRemoved', x: 400, y: 236, r: 30, caption: 'The bright emerald flask dimmed beside the alembic', hint: 'Examine the right alcove potion rack.' },
-    { id: 'alembic-coil', name: 'Center Alembic Flask', mutation: 'recolored', x: 300, y: 312, r: 34, caption: 'Bubbling amethyst alembic brewed into liquid gold', hint: 'Look at the centerpiece glass retort flask.' },
-    { id: 'grimoire-row', name: 'Spell Grimoire Spine', mutation: 'recolored', x: 108, y: 326, r: 38, caption: 'A cobalt grimoire spine shifted crimson with brass bands', hint: 'Check the mid-left oak bookcase.' },
-    { id: 'sand-timer', name: 'Bench Brass Hourglass', mutation: 'shifted', x: 492, y: 356, r: 30, caption: 'The alchemist hourglass slid leftward across the bench', hint: 'Inspect the right side of the worktable.' },
-    { id: 'cauldron-steam', name: 'Glowing Mortar Bowl', mutation: 'swapped', x: 184, y: 468, r: 34, caption: 'Violet herbal mortar shifted into bright cyan crystals', hint: 'Look on the left front corner of the stone workbench.' },
-    { id: 'scroll-seal', name: 'Wax-Sealed Formula', mutation: 'flipped', x: 422, y: 472, r: 34, caption: 'Sealed formula scroll reversed with an emerald ribbon', hint: 'Check the rolled formula scroll on the right workbench.' },
+    { id: 'vault-sigil', name: 'Archway Moon Sigil', tell: 'invertedEmblem', x: 300, y: 76, r: 30, caption: 'Gilded sun sigil above the vault swapped to an amethyst crescent', hint: 'Check the carved emblem at the top of the stone arch.' },
+    { id: 'upper-crystal', name: 'Amethyst Crystal Cluster', tell: 'counterfeitHue', x: 112, y: 136, r: 32, caption: 'Violet crystal shards turned luminous emerald on the rack', hint: 'Inspect the upper-left apothecary shelf.' },
+    { id: 'vault-owl', name: 'Alchemist Familiar Owl', tell: 'displacedShadow', x: 488, y: 138, r: 32, caption: 'The vault owl tucked its eyes shut with a crimson ribbon', hint: 'Look at the owl perched on the upper-right shelf.' },
+    { id: 'key-ring', name: 'Iron Vault Key', tell: 'missingRelic', x: 204, y: 214, r: 28, caption: 'A gilded skeleton key vanished from the stone pillar hook', hint: 'Check the left stone archway column.' },
+    { id: 'mid-vial', name: 'Shaded Cobalt Vial', tell: 'counterfeitHue', x: 56, y: 236, r: 26, caption: 'Mid-shelf cerulean flask turned glowing crimson diamond', hint: 'Compare the leftmost bottle on the middle rack.' },
+    { id: 'elixir-rack', name: 'Emerald Elixir Flask', tell: 'snuffedFlame', x: 400, y: 236, r: 30, caption: 'The bright emerald flask dimmed beside the alembic', hint: 'Examine the right alcove potion rack.' },
+    { id: 'alembic-coil', name: 'Center Alembic Flask', tell: 'counterfeitHue', x: 300, y: 312, r: 34, caption: 'Bubbling amethyst alembic brewed into liquid gold', hint: 'Look at the centerpiece glass retort flask.' },
+    { id: 'grimoire-row', name: 'Spell Grimoire Spine', tell: 'counterfeitHue', x: 108, y: 326, r: 38, caption: 'A cobalt grimoire spine shifted crimson with brass bands', hint: 'Check the mid-left oak bookcase.' },
+    { id: 'sand-timer', name: 'Bench Brass Hourglass', tell: 'shiftedConstellation', x: 492, y: 356, r: 30, caption: 'The alchemist hourglass slid leftward across the bench', hint: 'Inspect the right side of the worktable.' },
+    { id: 'cauldron-steam', name: 'Glowing Mortar Bowl', tell: 'swappedCrest', x: 184, y: 468, r: 34, caption: 'Violet herbal mortar shifted into bright cyan crystals', hint: 'Look on the left front corner of the stone workbench.' },
+    { id: 'bench-tapers', name: 'Alchemist Taper Candles', tell: 'countForgery', x: 300, y: 472, r: 28, caption: 'Triple wax tapers became a pair of brass bench candles', hint: 'Count the candles centered on the stone workbench.' },
+    { id: 'scroll-seal', name: 'Wax-Sealed Formula', tell: 'mirroredSilhouette', x: 422, y: 472, r: 34, caption: 'Sealed formula scroll reversed with an emerald ribbon', hint: 'Check the rolled formula scroll on the right workbench.' },
   ],
   render(ctx, isVariant) {
     const ink = P.ink;
@@ -74,8 +78,8 @@ export const CH07_ALCHEMIST_VAULT = {
     // DIFF #3: Perched Owl on upper-right rack at (488, 138)
     drawBarnOwl(ctx, 488, 138, isVariant, ink);
 
-    // Left Mid Shelf — potions
-    drawPotionBottle(ctx, 56, 238, '#54b8e8', false, 'round', ink);
+    // Left Mid Shelf — DIFF #5: Shaded Cobalt Vial at (56, 236)
+    drawPotionBottle(ctx, 56, 238, isVariant ? '#e83c5c' : '#54b8e8', false, isVariant ? 'diamond' : 'round', ink);
     drawPotionBottle(ctx, 96, 238, '#e8b643', false, 'diamond', ink);
     drawPotionBottle(ctx, 136, 238, '#d9577e', false, 'round', ink);
 
@@ -150,7 +154,10 @@ export const CH07_ALCHEMIST_VAULT = {
       inkRect(ctx, 190, 444, 7, 28, '#c99342', ink, 1.2, 2);
     }
 
-    // DIFF #10: Wax-Sealed Formula Scroll at (422, 472)
+    // DIFF #11: Bench Taper Candles Count at (300, 472)
+    drawCountedCandles(ctx, 300, 472, isVariant ? 2 : 3, true, ink);
+
+    // DIFF #12: Wax-Sealed Formula Scroll at (422, 472)
     ctx.save();
     ctx.translate(422, 472);
     if (isVariant) ctx.scale(-1, 1);

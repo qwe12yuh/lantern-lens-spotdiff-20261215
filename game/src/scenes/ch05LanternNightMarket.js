@@ -4,6 +4,7 @@ import { drawFabricAwning, drawPagodaEave, drawStoneWall, drawWoodPlank } from '
 import { drawFoliageCluster, drawKoiFish, drawTabbyCat } from '../art/botanicalAndFaunaKit.js';
 import { CHAPTER_PALETTES, drawStarfield, drawWarmGlow } from '../art/lightingAndPalettes.js';
 import { applyPaperFinish, drawStar, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
+import { drawChalkPlaque, drawCountedMugs } from '../art/forensicDetailsKit.js';
 import { drawPaperLantern, drawTeapot } from '../art/propsAndRelicsKit.js';
 import { PLATE_H, PLATE_W } from '../config.js';
 
@@ -14,20 +15,23 @@ export const CH05_LANTERN_NIGHT_MARKET = {
   roman: 'V',
   title: 'Crimson Lantern Night Market',
   subtitle: 'Glowing vermilion lanterns strung between gilded pagoda eaves and tea stalls.',
+  culpritId: 'smuggler',
   paletteName: P.name,
   paletteAccent: P.accent,
   timeLimit: 120,
   diffs: [
-    { id: 'harvest-moon', name: 'Harvest Lantern Moon', mutation: 'recolored', x: 112, y: 74, r: 30, caption: 'The harvest moon shifted from amber gold to pale rose', hint: 'Check the evening moon above the left pagoda.' },
-    { id: 'pagoda-finial', name: 'Pagoda Roof Spire', mutation: 'swapped', x: 300, y: 70, r: 28, caption: 'Gilded pagoda spire swapped to a jade lotus orb', hint: 'Inspect the highest pagoda roof peak.' },
-    { id: 'upper-lantern', name: 'String Star Lantern', mutation: 'swapped', x: 472, y: 124, r: 30, caption: 'A crimson round lantern morphed into a mint star lantern', hint: 'Check the hanging lantern on the right wire.' },
-    { id: 'shoji-window', name: 'Glowing Shoji Screen', mutation: 'glowRemoved', x: 146, y: 204, r: 30, caption: 'Warm shoji lantern light dimmed behind the lattice', hint: 'Compare the left upper pagoda window.' },
-    { id: 'banner-scroll', name: 'Calligraphy Banner', mutation: 'recolored', x: 300, y: 214, r: 30, caption: 'The crimson shop banner turned indigo with gold seals', hint: 'Look at the vertical banner beneath the center eaves.' },
-    { id: 'koi-windsock', name: 'Koi Paper Windsock', mutation: 'flipped', x: 472, y: 248, r: 32, caption: 'The painted koi windsock flipped direction in the breeze', hint: 'Check the koi streamer hanging on the right.' },
-    { id: 'noodle-awning', name: 'Market Stall Canopy', mutation: 'recolored', x: 142, y: 342, r: 34, caption: 'Scarlet noodle stall canopy shifted to saffron and teal', hint: 'Inspect the striped awning of the left food stall.' },
-    { id: 'tea-kettle', name: 'Counter Tea Kettle', mutation: 'flipped', x: 454, y: 392, r: 32, caption: 'Porcelain counter teapot spun around with red stripes', hint: 'Check the teapot on the right tea counter.' },
-    { id: 'stone-lantern', name: 'Courtyard Stone Lamp', mutation: 'glowRemoved', x: 298, y: 456, r: 30, caption: 'The courtyard stone lantern flame went out', hint: 'Examine the carved stone pedestal lamp in the center.' },
-    { id: 'market-cat', name: 'Lucky Market Cat', mutation: 'vanished', x: 136, y: 500, r: 36, caption: 'The market tabby slipped away leaving a ball of yarn', hint: 'Check the velvet mat in front of the left stall.' },
+    { id: 'harvest-moon', name: 'Harvest Lantern Moon', tell: 'counterfeitHue', x: 112, y: 74, r: 30, caption: 'The harvest moon shifted from amber gold to pale rose', hint: 'Check the evening moon above the left pagoda.' },
+    { id: 'pagoda-finial', name: 'Pagoda Roof Spire', tell: 'swappedCrest', x: 300, y: 70, r: 28, caption: 'Gilded pagoda spire swapped to a jade lotus orb', hint: 'Inspect the highest pagoda roof peak.' },
+    { id: 'upper-lantern', name: 'String Star Lantern', tell: 'invertedEmblem', x: 472, y: 124, r: 30, caption: 'A crimson round lantern morphed into a mint star lantern', hint: 'Check the hanging lantern on the right wire.' },
+    { id: 'shoji-window', name: 'Glowing Shoji Screen', tell: 'snuffedFlame', x: 146, y: 204, r: 30, caption: 'Warm shoji lantern light dimmed behind the lattice', hint: 'Compare the left upper pagoda window.' },
+    { id: 'banner-scroll', name: 'Calligraphy Banner', tell: 'alteredInscription', x: 300, y: 214, r: 30, caption: 'The crimson shop banner turned indigo with gold seals', hint: 'Look at the vertical banner beneath the center eaves.' },
+    { id: 'koi-windsock', name: 'Koi Paper Windsock', tell: 'mirroredSilhouette', x: 472, y: 248, r: 32, caption: 'The painted koi windsock flipped direction in the breeze', hint: 'Check the koi streamer hanging on the right.' },
+    { id: 'noodle-awning', name: 'Market Stall Canopy', tell: 'counterfeitHue', x: 142, y: 342, r: 34, caption: 'Scarlet noodle stall canopy shifted to saffron and teal', hint: 'Inspect the striped awning of the left food stall.' },
+    { id: 'tea-kettle', name: 'Counter Tea Kettle', tell: 'mirroredSilhouette', x: 454, y: 392, r: 32, caption: 'Porcelain counter teapot spun around with red stripes', hint: 'Check the teapot on the right tea counter.' },
+    { id: 'noodle-cups', name: 'Stall Ceramic Cups', tell: 'countForgery', x: 192, y: 416, r: 28, caption: 'Two scarlet stall cups multiplied into three turquoise mugs', hint: 'Count the ceramic cups on the left noodle counter.' },
+    { id: 'stone-lantern', name: 'Courtyard Stone Lamp', tell: 'snuffedFlame', x: 298, y: 456, r: 30, caption: 'The courtyard stone lantern flame went out', hint: 'Examine the carved stone pedestal lamp in the center.' },
+    { id: 'market-cat', name: 'Lucky Market Cat', tell: 'missingRelic', x: 136, y: 498, r: 36, caption: 'The market tabby slipped away leaving a ball of yarn', hint: 'Check the velvet mat in front of the left stall.' },
+    { id: 'stall-plaque', name: 'Night Tea Plaque', tell: 'alteredInscription', x: 454, y: 496, r: 28, caption: 'Chalkboard tea sign swapped its golden sun for a steaming cup', hint: 'Check the signboard standing before the right tea stall.' },
   ],
   render(ctx, isVariant) {
     const ink = P.ink;
@@ -117,6 +121,8 @@ export const CH05_LANTERN_NIGHT_MARKET = {
     drawWoodPlank(ctx, 64, 344, 10, 126, '#7a4526', '#4a2614', 520, ink);
     drawWoodPlank(ctx, 212, 344, 10, 126, '#7a4526', '#4a2614', 521, ink);
     drawWoodPlank(ctx, 56, 408, 174, 62, '#8c4f2b', '#592e17', 522, ink);
+    // DIFF #9: Stall Ceramic Cups Count at (192, 416)
+    drawCountedMugs(ctx, 192, 414, isVariant ? 3 : 2, isVariant ? '#35b8a8' : '#d63e45', '#ffd45e', ink);
     ctx.save();
     ctx.beginPath();
     ctx.arc(142, 342, 33, 0, Math.PI * 2);
@@ -154,9 +160,11 @@ export const CH05_LANTERN_NIGHT_MARKET = {
     ctx.strokeStyle = '#e5be66';
     ctx.lineWidth = 1.6;
     ctx.stroke();
-    drawTabbyCat(ctx, 136, 500, isVariant ? 'vanished' : 'sleeping', ink);
+    drawTabbyCat(ctx, 136, 498, isVariant ? 'vanished' : 'sleeping', ink);
+    // DIFF #12: Night Tea Signboard Plaque at (454, 496)
+    drawChalkPlaque(ctx, 454, 496, isVariant ? 'cup' : 'sun', isVariant ? '#73f0dc' : '#ffd85e', ink);
 
-    drawFoliageCluster(ctx, 548, 530, 42, 30, ['#1a3d2b', '#2e6945', '#5aa168'], 540, ink);
+    drawFoliageCluster(ctx, 548, 524, 42, 30, ['#1a3d2b', '#2e6945', '#5aa168'], 540, ink);
     applyPaperFinish(ctx, PLATE_W, PLATE_H, 0.08, P.vignette);
   },
 };

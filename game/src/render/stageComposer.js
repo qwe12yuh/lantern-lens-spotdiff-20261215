@@ -1,128 +1,158 @@
-// Master Canvas2D Stage Composer orchestrating plates, markers, hint beacon, urgency glow & dual loupe.
+// Main Stage Composer: composites walnut folio frame, twin archival plates, numbered Tell markers,
+// burning oil-lantern spine flame, shutter-blink aperture, hint compass, spectral loupe & urgency vignette.
 
-import { LEFT_PANEL, PLATE_H, PLATE_W, RIGHT_PANEL, RULES, STAGE_H, STAGE_W } from '../config.js';
-import { drawDualPanelMagnifier } from '../loupe/dualPanelMagnifier.js';
-import { drawDiscoveryCallout, drawMissRipple, drawNumberedFoundMarker, drawSparklesOnPanel } from './discoveryMarkers.js';
-import { drawFolioFrameChrome } from './folioFrameChrome.js';
-import { drawHintCompassBeacon } from './hintCompassBeacon.js';
-import { drawComboStreakToast, drawPauseCurtain, drawUrgencyVignette } from './urgencyVignette.js';
+import { LEFT_PANEL, RIGHT_PANEL, RULES, STAGE_H, STAGE_W } from '../config.js';
+import { drawDualPanelSpectralLoupe } from '../systems/dualPanelLoupeAndSpectralLens.js';
 
-export function composeStageFrame(ctx, state, engine) {
+const stageLayers = {
+  drawFolioFrameChrome: null,
+  drawOilLanternSpineFlame: null,
+  drawNumberedFoundMarker: null,
+  drawSparklesOnPanel: null,
+  drawDiscoveryCallout: null,
+  drawSootPuffsOnPanel: null,
+  drawMissRippleWithCompass: null,
+  drawHintCompassBeacon: null,
+  drawShutterBlinkOverlay: null,
+  drawUrgencyVignette: null,
+  drawComboStreakToast: null,
+  drawVerdictBannerToast: null,
+  drawPauseCurtain: null,
+};
+
+/** Attach specialized stage sub-layer drawers at boot (called by renderLayersLoader.js). */
+export function attachStageRenderLayers(layers) {
+  Object.assign(stageLayers, layers);
+}
+
+function drawKeyboardCrosshair(ctx, panel, cursor, elapsed) {
+  const cx = panel.x + cursor.x;
+  const cy = panel.y + cursor.y;
+  const pulse = 0.5 + 0.5 * Math.sin(elapsed * 6);
   ctx.save();
-  ctx.clearRect(0, 0, STAGE_W, STAGE_H);
+  ctx.strokeStyle = 'rgba(20,12,8,0.85)';
+  ctx.lineWidth = 3.6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 13 + pulse * 2, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = '#ffdf78';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 13 + pulse * 2, 0, Math.PI * 2);
+  ctx.moveTo(cx - 19, cy);
+  ctx.lineTo(cx - 7, cy);
+  ctx.moveTo(cx + 7, cy);
+  ctx.lineTo(cx + 19, cy);
+  ctx.moveTo(cx, cy - 19);
+  ctx.lineTo(cx, cy - 7);
+  ctx.moveTo(cx, cy + 7);
+  ctx.lineTo(cx, cy + 19);
+  ctx.stroke();
+  ctx.restore();
+}
 
+export function renderExhibitionStage(ctx, engine) {
+  const { state } = engine;
+  const mode = engine.getActiveMode();
+
+  ctx.save();
+  // Dark mahogany gallery backdrop
   const bg = ctx.createLinearGradient(0, 0, 0, STAGE_H);
-  bg.addColorStop(0, '#23160f');
-  bg.addColorStop(0.5, '#19100b');
-  bg.addColorStop(1, '#140c08');
+  bg.addColorStop(0, '#170f0a');
+  bg.addColorStop(0.5, '#1d120c');
+  bg.addColorStop(1, '#120a07');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, STAGE_W, STAGE_H);
 
+  // Subtle miss-shake offset
   if (state.shakeTime > 0) {
-    ctx.translate(Math.sin(state.shakeTime * 54) * state.shakeIntensity * (state.shakeTime / 0.28), 0);
+    const mag = state.shakeIntensity * (state.shakeTime / 0.28);
+    ctx.translate(Math.sin(state.elapsed * 85) * mag, Math.cos(state.elapsed * 64) * mag * 0.45);
   }
 
-  // 1. Handcrafted Dark-Walnut & Gilded-Brass Twin Exhibition Frame
-  drawFolioFrameChrome(ctx, state);
+  // 1. Handcrafted walnut & brass twin folio exhibition frame
+  if (stageLayers.drawFolioFrameChrome) stageLayers.drawFolioFrameChrome(ctx, state);
 
-  // 2. Blit High-Res 2x Baked Original & Variant Plates
+  // 2. Twin supersampled archival plates (Left = Original A, Right = Suspected Forgery B)
   if (state.plates) {
     ctx.drawImage(state.plates.left, LEFT_PANEL.x, LEFT_PANEL.y, LEFT_PANEL.w, LEFT_PANEL.h);
     ctx.drawImage(state.plates.right, RIGHT_PANEL.x, RIGHT_PANEL.y, RIGHT_PANEL.w, RIGHT_PANEL.h);
   }
 
-  // 3. Synchronized Subtle Ambient Dust Motes (100% identical on both panels)
-  drawSynchronizedDust(ctx, state.elapsed);
-
-  // 4. Numbered Luminous Discovery Markers mirrored on BOTH panels
-  for (const diff of state.chapter.diffs) {
-    const meta = state.foundMeta.get(diff.id);
-    if (!meta) continue;
-    drawNumberedFoundMarker(ctx, LEFT_PANEL, diff, meta, state.elapsed);
-    drawNumberedFoundMarker(ctx, RIGHT_PANEL, diff, meta, state.elapsed);
+  // 3. Tactile Shutter-Blink Quick Compare overlay (flashes Plate B inside Plate A briefly)
+  if (state.shutterBlinkRemaining > 0 && stageLayers.drawShutterBlinkOverlay) {
+    stageLayers.drawShutterBlinkOverlay(ctx, state);
   }
 
-  // 5. Pulsing Brass Hint Compass Beacon
-  if (state.activeHint && state.phase === 'playing') {
-    drawHintCompassBeacon(ctx, LEFT_PANEL, state.activeHint, state.elapsed, true);
-    drawHintCompassBeacon(ctx, RIGHT_PANEL, state.activeHint, state.elapsed, false);
+  // 4. Synchronized numbered Forensic Evidence Markers on BOTH panels
+  if (stageLayers.drawNumberedFoundMarker) {
+    for (const diff of state.chapter.diffs) {
+      if (!state.foundIds.has(diff.id)) continue;
+      const meta = state.foundMeta.get(diff.id) || { order: 1, animAge: 1 };
+      stageLayers.drawNumberedFoundMarker(ctx, LEFT_PANEL, diff, meta, state.elapsed);
+      stageLayers.drawNumberedFoundMarker(ctx, RIGHT_PANEL, diff, meta, state.elapsed);
+    }
   }
 
-  // 6. Mirrored Discovery Sparkle Motes
-  if (state.sparkles.length > 0) {
-    drawSparklesOnPanel(ctx, LEFT_PANEL, state.sparkles);
-    drawSparklesOnPanel(ctx, RIGHT_PANEL, state.sparkles);
+  // 5. Hint Compass Beacon on both plates
+  if (state.activeHint && state.phase === 'playing' && !state.atlasOpen && stageLayers.drawHintCompassBeacon) {
+    stageLayers.drawHintCompassBeacon(ctx, LEFT_PANEL, state.activeHint, state.elapsed, false);
+    stageLayers.drawHintCompassBeacon(ctx, RIGHT_PANEL, state.activeHint, state.elapsed, true);
   }
 
-  // 7. Wrong-Click Miss Ripples (-5s feedback)
-  for (const miss of state.missEffects) {
-    drawMissRipple(ctx, miss.panel === 'right' ? RIGHT_PANEL : LEFT_PANEL, miss);
+  // 6. Discovery sparkles, soot smoke puffs, miss compass ripples & floating narrated callouts
+  if (stageLayers.drawSparklesOnPanel) {
+    stageLayers.drawSparklesOnPanel(ctx, LEFT_PANEL, state.sparkles);
+    stageLayers.drawSparklesOnPanel(ctx, RIGHT_PANEL, state.sparkles);
+  }
+  if (stageLayers.drawSootPuffsOnPanel && state.wick.sootPuffs.length > 0) {
+    stageLayers.drawSootPuffsOnPanel(ctx, LEFT_PANEL, RIGHT_PANEL, state.wick.sootPuffs);
+  }
+  if (stageLayers.drawMissRippleWithCompass) {
+    for (const miss of state.missEffects) {
+      stageLayers.drawMissRippleWithCompass(ctx, miss.panel === 'right' ? RIGHT_PANEL : LEFT_PANEL, miss);
+    }
+  }
+  if (stageLayers.drawDiscoveryCallout) {
+    for (const c of state.callouts) {
+      stageLayers.drawDiscoveryCallout(ctx, c.panel === 'right' ? RIGHT_PANEL : LEFT_PANEL, c);
+    }
   }
 
-  // 8. Floating Narrated Discovery Callouts
-  for (const callout of state.callouts) {
-    drawDiscoveryCallout(ctx, callout.panel === 'right' ? RIGHT_PANEL : LEFT_PANEL, callout);
+  // 7. Live Burning Brass Oil-Lantern Wick flame mounted in center spine
+  if (stageLayers.drawOilLanternSpineFlame) {
+    stageLayers.drawOilLanternSpineFlame(ctx, state, mode.timed);
   }
 
-  // 9. Keyboard Sighting Reticle
-  if (state.keyboardCursor.active && state.phase === 'playing' && !state.atlasOpen) {
-    drawKeyboardReticle(ctx, LEFT_PANEL, state.keyboardCursor.x, state.keyboardCursor.y, state.elapsed);
-    drawKeyboardReticle(ctx, RIGHT_PANEL, state.keyboardCursor.x, state.keyboardCursor.y, state.elapsed);
+  // 8. Low Oil-Wick Flame Crisis pulsing ember vignette
+  if (mode.timed && state.phase === 'playing' && !state.atlasOpen && state.timeLeft <= RULES.urgencyThresholdSec) {
+    if (stageLayers.drawUrgencyVignette) stageLayers.drawUrgencyVignette(ctx, state.timeLeft, state.elapsed);
   }
 
-  // 10. Low-Time Crimson Urgency Vignette + Keen-Eye Combo Toast
-  if (state.phase === 'playing' && engine.getActiveMode().timed && state.timeLeft <= RULES.urgencyThresholdSec) {
-    drawUrgencyVignette(ctx, state.timeLeft, state.elapsed);
-  }
-  if (state.phase === 'playing' && state.lantern?.comboToast) {
-    drawComboStreakToast(ctx, state.lantern.comboToast);
-  }
-
-  // 11. Live Synchronized Dual-Panel 2.4x Optical Magnifying Loupe
-  if (engine.isLoupeVisible()) {
-    drawDualPanelMagnifier(ctx, state);
+  // 9. Keyboard sight cursor & Synchronized Dual-Panel 2.4x Spectral Loupe
+  if (state.phase === 'playing' && !state.atlasOpen) {
+    if (state.keyboardCursor.active) {
+      drawKeyboardCrosshair(ctx, LEFT_PANEL, state.keyboardCursor, state.elapsed);
+      drawKeyboardCrosshair(ctx, RIGHT_PANEL, state.keyboardCursor, state.elapsed);
+    }
+    if (engine.isLoupeVisible()) {
+      drawDualPanelSpectralLoupe(ctx, state);
+    }
   }
 
-  // 12. Pause Curtain
-  if (state.phase === 'paused') {
-    drawPauseCurtain(ctx);
+  // 10. Top-center Keen Eye combo toast & Forger Verdict wax-seal toast
+  if (state.phase === 'playing' && !state.atlasOpen) {
+    if (state.activeVerdictToast && stageLayers.drawVerdictBannerToast) {
+      stageLayers.drawVerdictBannerToast(ctx, state.activeVerdictToast);
+    } else if (state.wick.comboToast && stageLayers.drawComboStreakToast) {
+      stageLayers.drawComboStreakToast(ctx, state.wick.comboToast);
+    }
   }
 
-  ctx.restore();
-}
-
-function drawSynchronizedDust(ctx, elapsed) {
-  ctx.save();
-  for (let i = 0; i < 12; i++) {
-    const bx = ((i * 89 + 43) % (PLATE_W - 40)) + 20;
-    const by = ((i * 71 + 35) % (PLATE_H - 40)) + 20;
-    const dx = Math.sin(elapsed * 0.55 + i * 1.7) * 8;
-    const dy = Math.cos(elapsed * 0.42 + i * 2.3) * 6;
-    const alpha = 0.08 + 0.06 * (0.5 + 0.5 * Math.sin(elapsed * 1.4 + i));
-    const r = 1.2 + (i % 3) * 0.5;
-    ctx.fillStyle = `rgba(255,244,204,${alpha.toFixed(3)})`;
-    ctx.beginPath();
-    ctx.arc(LEFT_PANEL.x + bx + dx, LEFT_PANEL.y + by + dy, r, 0, Math.PI * 2);
-    ctx.arc(RIGHT_PANEL.x + bx + dx, RIGHT_PANEL.y + by + dy, r, 0, Math.PI * 2);
-    ctx.fill();
+  // 11. Pause curtain
+  if (state.phase === 'paused' && stageLayers.drawPauseCurtain) {
+    stageLayers.drawPauseCurtain(ctx);
   }
-  ctx.restore();
-}
 
-function drawKeyboardReticle(ctx, panel, px, py, elapsed) {
-  const cx = panel.x + px;
-  const cy = panel.y + py;
-  const pulse = 0.5 + 0.5 * Math.sin(elapsed * 5);
-  ctx.save();
-  ctx.strokeStyle = 'rgba(18,10,6,0.8)';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 17 + pulse * 2, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeStyle = '#fff0b3';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 17 + pulse * 2, 0, Math.PI * 2);
-  ctx.stroke();
   ctx.restore();
 }

@@ -4,6 +4,7 @@ import { drawStoneWall, drawWoodPlank } from '../art/architecturePrimitives.js';
 import { drawKoiFish } from '../art/botanicalAndFaunaKit.js';
 import { CHAPTER_PALETTES, drawLightShaft, drawWarmGlow } from '../art/lightingAndPalettes.js';
 import { applyPaperFinish, drawStar, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
+import { drawChalkPlaque, drawWaxSealPlaque } from '../art/forensicDetailsKit.js';
 import { drawBookRow, drawCompassRose, drawCrystalCluster, drawGlobe, drawPotionBottle } from '../art/propsAndRelicsKit.js';
 import { PLATE_H, PLATE_W } from '../config.js';
 
@@ -14,20 +15,23 @@ export const CH10_SUNKEN_CORAL_LIBRARY = {
   roman: 'X',
   title: 'Sunken Coral Library',
   subtitle: 'Sunlit abyssal teal columns, pearlescent coral arches, glowing tomes, and sea life.',
+  culpritId: 'archivist',
   paletteName: P.name,
   paletteAccent: P.accent,
   timeLimit: 130,
   diffs: [
-    { id: 'arch-pearl', name: 'Keystone Pearl Orb', mutation: 'glowRemoved', x: 300, y: 74, r: 30, caption: 'The luminous sea-pearl orb dimmed to deep indigo', hint: 'Check the keystone medallion at the top of the reef arch.' },
-    { id: 'upper-fish', name: 'Drifting Reef Koi', mutation: 'flipped', x: 162, y: 122, r: 30, caption: 'Golden reef fish reversed direction in electric cyan', hint: 'Watch the swimming fish left of the sunlit shaft.' },
-    { id: 'coral-fan', name: 'Upper Coral Fan', mutation: 'recolored', x: 454, y: 126, r: 30, caption: 'Scarlet reef crystals turned pearlescent mint', hint: 'Check the coral growth high on the right column.' },
-    { id: 'left-tome', name: 'Waterproof Sea Folio', mutation: 'recolored', x: 94, y: 274, r: 38, caption: 'An emerald sea folio turned coral-crimson on the stone rack', hint: 'Inspect the recessed left stone bookshelf.' },
-    { id: 'right-phial', name: 'Bioluminescent Phial', mutation: 'glowRemoved', x: 506, y: 266, r: 30, caption: 'The glowing aquamarine flask dimmed on the right shelf', hint: 'Look at the glowing potion bottle on the right shelf.' },
-    { id: 'center-globe', name: 'Sunken Sea Globe', mutation: 'rotated', x: 300, y: 288, r: 34, caption: 'Antique abyssal globe tilted opposite over warm gold seas', hint: 'Study the sunken globe on the central marble plinth.' },
-    { id: 'sea-star', name: 'Column Sea Star', mutation: 'vanished', x: 186, y: 368, r: 28, caption: 'A bright coral starfish slipped off the marble column', hint: 'Check the left carved stone pedestal.' },
-    { id: 'chest-crystal', name: 'Sunken Treasure Shards', mutation: 'recolored', x: 486, y: 422, r: 32, caption: 'Amethyst treasure shards shifted to glowing amber gold', hint: 'Inspect the open treasure coffer on the right.' },
-    { id: 'floor-compass', name: 'Sunken Mosaic Compass', mutation: 'rotated', x: 300, y: 478, r: 34, caption: 'Floor mariner compass rose turned gold with rotated points', hint: 'Look at the inlaid compass on the library floor.' },
-    { id: 'bottom-fish', name: 'Bottom Reef Swimmer', mutation: 'shifted', x: 122, y: 486, r: 32, caption: 'A crimson reef fish darted upward past the sea fern', hint: 'Check the lower-left sandy seafloor.' },
+    { id: 'arch-pearl', name: 'Keystone Pearl Orb', tell: 'snuffedFlame', x: 300, y: 74, r: 30, caption: 'The luminous sea-pearl orb dimmed to deep indigo', hint: 'Check the keystone medallion at the top of the reef arch.' },
+    { id: 'upper-fish', name: 'Drifting Reef Koi', tell: 'mirroredSilhouette', x: 162, y: 122, r: 30, caption: 'Golden reef fish reversed direction in electric cyan', hint: 'Watch the swimming fish left of the sunlit shaft.' },
+    { id: 'coral-fan', name: 'Upper Coral Fan', tell: 'counterfeitHue', x: 454, y: 126, r: 30, caption: 'Scarlet reef crystals turned pearlescent mint', hint: 'Check the coral growth high on the right column.' },
+    { id: 'stone-tablet', name: 'Abyssal Stone Tablet', tell: 'alteredInscription', x: 94, y: 178, r: 26, caption: 'Inscribed reef tablet changed its sun glyph to a golden chalice', hint: 'Check the engraved plaque above the left book alcove.' },
+    { id: 'reef-seal', name: 'Column Guild Seal', tell: 'invertedEmblem', x: 506, y: 178, r: 26, caption: 'Coral vault wax crest inverted into royal turquoise', hint: 'Inspect the medallion above the right stone alcove.' },
+    { id: 'left-tome', name: 'Waterproof Sea Folio', tell: 'counterfeitHue', x: 94, y: 274, r: 38, caption: 'An emerald sea folio turned coral-crimson on the stone rack', hint: 'Inspect the recessed left stone bookshelf.' },
+    { id: 'right-phial', name: 'Bioluminescent Phial', tell: 'snuffedFlame', x: 506, y: 266, r: 30, caption: 'The glowing aquamarine flask dimmed on the right shelf', hint: 'Look at the glowing potion bottle on the right shelf.' },
+    { id: 'center-globe', name: 'Sunken Sea Globe', tell: 'timepieceSlip', x: 300, y: 288, r: 34, caption: 'Antique abyssal globe tilted opposite over warm gold seas', hint: 'Study the sunken globe on the central marble plinth.' },
+    { id: 'sea-star', name: 'Column Sea Star', tell: 'missingRelic', x: 186, y: 368, r: 28, caption: 'A bright coral starfish slipped off the marble column', hint: 'Check the left carved stone pedestal.' },
+    { id: 'chest-crystal', name: 'Sunken Treasure Shards', tell: 'counterfeitHue', x: 486, y: 422, r: 32, caption: 'Amethyst treasure shards shifted to glowing amber gold', hint: 'Inspect the open treasure coffer on the right.' },
+    { id: 'floor-compass', name: 'Sunken Mosaic Compass', tell: 'timepieceSlip', x: 300, y: 478, r: 34, caption: 'Floor mariner compass rose turned gold with rotated points', hint: 'Look at the inlaid compass on the library floor.' },
+    { id: 'bottom-fish', name: 'Bottom Reef Swimmer', tell: 'shiftedConstellation', x: 122, y: 486, r: 32, caption: 'A crimson reef fish darted upward past the sea fern', hint: 'Check the lower-left sandy seafloor.' },
   ],
   render(ctx, isVariant) {
     const ink = P.ink;
@@ -64,6 +68,10 @@ export const CH10_SUNKEN_CORAL_LIBRARY = {
 
     // DIFF #3: Upper Right Coral Cluster at (454, 126)
     drawCrystalCluster(ctx, 454, 134, isVariant ? '#4cf2c8' : '#f25c6e', isVariant ? '#d1fff4' : '#ffb8c2', 3, ink);
+
+    // DIFF #4 & #5: Stone Tablet & Column Guild Seal at (94, 178) & (506, 178)
+    drawChalkPlaque(ctx, 94, 178, isVariant ? 'cup' : 'sun', isVariant ? '#8cf5e8' : '#ffd85e', ink);
+    drawWaxSealPlaque(ctx, 506, 178, isVariant ? '#2b8f9c' : '#c93c4a', '#ffe17a', isVariant, ink);
 
     // 3. Recessed Stone Book Alcoves
     inkRect(ctx, 36, 212, 120, 92, '#102c38', '#5fa4b3', 1.6, 4);

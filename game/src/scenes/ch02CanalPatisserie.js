@@ -21,20 +21,23 @@ export const CH02_CANAL_PATISSERIE = {
   roman: 'II',
   title: 'Canal-Side Patisserie',
   subtitle: 'Sun-washed Venetian plaster, striped café awnings, pastries, and turquoise water.',
+  culpritId: 'glasswright',
   paletteName: P.name,
   paletteAccent: P.accent,
-  timeLimit: 115,
+  timeLimit: 120,
   diffs: [
-    { id: 'chimney-pigeon', name: 'Chimney Pigeon', mutation: 'vanished', x: 152, y: 74, r: 30, caption: 'The slate chimney pigeon flew off in a wisp of smoke', hint: 'Check the terracotta chimney stack.' },
-    { id: 'skyline-flag', name: 'Rooftop Pennant', mutation: 'recolored', x: 520, y: 84, r: 28, caption: 'Across the canal, a rooftop pennant shifted sea-teal', hint: 'Inspect the distant terracotta roofline on the right.' },
-    { id: 'balcony-flowers', name: 'Balcony Window Box', mutation: 'recolored', x: 306, y: 156, r: 32, caption: 'Balcony geraniums turned into golden marigolds', hint: 'Compare the flowers on the upper balcony.' },
-    { id: 'shutter-wreath', name: 'Window Laurel Wreath', mutation: 'hiddenDetail', x: 100, y: 174, r: 28, caption: 'A braided laurel wreath appeared on the shuttered glass', hint: 'Check the upper-left shuttered window.' },
-    { id: 'awning-stripes', name: 'Café Awning Stripes', mutation: 'swapped', x: 204, y: 246, r: 42, caption: 'The café awning swapped rose stripes for emerald gold', hint: 'Look at the center stripes of the storefront awning.' },
-    { id: 'bridge-lantern', name: 'Canal Bridge Lamp', mutation: 'glowRemoved', x: 474, y: 286, r: 32, caption: 'The canal bridge lamp dimmed into cool turquoise glass', hint: 'Inspect the lamp post atop the stone bridge.' },
-    { id: 'tiered-cake', name: 'Display Torte Cake', mutation: 'swapped', x: 222, y: 348, r: 34, caption: 'Berry shortcake gave way to a dark chocolate ganache torte', hint: 'Check the center cake stand inside the bakery window.' },
-    { id: 'chalkboard-sign', name: 'Sidewalk Menu Board', mutation: 'swapped', x: 82, y: 418, r: 32, caption: 'Chalkboard croissant sketch turned into a steaming teacup', hint: 'Compare the A-frame sidewalk chalkboard.' },
-    { id: 'gondola-cushion', name: 'Gondola Velvet Seat', mutation: 'shifted', x: 324, y: 522, r: 32, caption: 'Velvet gondola cushions slid sternward with gold trim', hint: 'Look inside the moored gondola hull.' },
-    { id: 'mooring-pole', name: 'Gondola Mooring Pole', mutation: 'flipped', x: 496, y: 492, r: 34, caption: 'Striped mooring pole turned cobalt without its rope', hint: 'Inspect the barber-striped pole by the gondola.' },
+    { id: 'chimney-pigeon', name: 'Chimney Pigeon', tell: 'missingRelic', x: 152, y: 74, r: 30, caption: 'The slate chimney pigeon flew off in a wisp of smoke', hint: 'Check the terracotta chimney stack.' },
+    { id: 'skyline-flag', name: 'Rooftop Pennant', tell: 'counterfeitHue', x: 520, y: 84, r: 28, caption: 'Across the canal, a rooftop pennant shifted sea-teal', hint: 'Inspect the distant terracotta roofline on the right.' },
+    { id: 'balcony-flowers', name: 'Balcony Window Box', tell: 'counterfeitHue', x: 306, y: 156, r: 32, caption: 'Balcony geraniums turned into golden marigolds', hint: 'Compare the flowers on the upper balcony.' },
+    { id: 'shutter-wreath', name: 'Window Laurel Wreath', tell: 'alteredInscription', x: 100, y: 174, r: 28, caption: 'A braided laurel wreath appeared on the shuttered glass', hint: 'Check the upper-left shuttered window.' },
+    { id: 'awning-stripes', name: 'Café Awning Stripes', tell: 'swappedCrest', x: 204, y: 246, r: 42, caption: 'The café awning swapped rose stripes for emerald gold', hint: 'Look at the center stripes of the storefront awning.' },
+    { id: 'bridge-lantern', name: 'Canal Bridge Lamp', tell: 'snuffedFlame', x: 474, y: 286, r: 32, caption: 'The canal bridge lamp dimmed into cool turquoise glass', hint: 'Inspect the lamp post atop the stone bridge.' },
+    { id: 'door-crest', name: 'Shop Door Glass Crest', tell: 'invertedEmblem', x: 80, y: 332, r: 26, caption: 'Patisserie door plaque inverted into an emerald glass star', hint: 'Examine the hanging sign on the left bakery door.' },
+    { id: 'tiered-cake', name: 'Display Torte Cake', tell: 'swappedCrest', x: 222, y: 348, r: 34, caption: 'Berry shortcake gave way to a dark chocolate ganache torte', hint: 'Check the center cake stand inside the bakery window.' },
+    { id: 'macaron-tier', name: 'Macaron Pyramid', tell: 'countForgery', x: 306, y: 368, r: 26, caption: 'Top tier macarons disappeared from the display pyramid', hint: 'Count the macarons stacked on the right window stand.' },
+    { id: 'chalkboard-sign', name: 'Sidewalk Menu Board', tell: 'alteredInscription', x: 82, y: 418, r: 32, caption: 'Chalkboard croissant sketch turned into a steaming teacup', hint: 'Compare the A-frame sidewalk chalkboard.' },
+    { id: 'gondola-cushion', name: 'Gondola Velvet Seat', tell: 'displacedShadow', x: 324, y: 518, r: 32, caption: 'Velvet gondola cushions shifted to jade with gold piping', hint: 'Look inside the moored gondola hull.' },
+    { id: 'mooring-pole', name: 'Gondola Mooring Pole', tell: 'mirroredSilhouette', x: 496, y: 492, r: 34, caption: 'Striped mooring pole turned cobalt without its rope', hint: 'Inspect the barber-striped pole by the gondola.' },
   ],
   render(ctx, isVariant) {
     const ink = P.ink;
@@ -141,7 +144,14 @@ export const CH02_CANAL_PATISSERIE = {
     drawWarmGlow(ctx, 236, 326, 92, 'rgba(255,226,150,0.42)', 'rgba(255,190,96,0.1)');
     inkRect(ctx, 48, 282, 64, 160, '#3d695e', ink, 1.6, 2);
     inkRect(ctx, 56, 294, 48, 76, '#f6dfb2', ink, 1.3, 2);
-    inkRect(ctx, 64, 324, 32, 16, '#8c2f32', ink, 1.1, 2);
+    // DIFF #7: Shop Door Crest at (80, 332)
+    if (isVariant) {
+      inkPoly(ctx, [[80, 316], [96, 332], [80, 348], [64, 332]], '#269e7e', '#ffe17a', 1.4);
+      inkCircle(ctx, 80, 332, 5.5, '#ffe17a', ink, 1);
+    } else {
+      inkRect(ctx, 64, 323, 32, 18, '#8c2f32', '#f2cf78', 1.2, 2);
+      inkRect(ctx, 70, 330, 20, 4, '#fff2d1', null, 0);
+    }
     inkCircle(ctx, 104, 386, 3.5, '#e8c166', ink, 1.1);
     inkRect(ctx, 124, 388, 224, 10, '#e8d7b8', ink, 1.2);
     inkRect(ctx, 136, 372, 42, 16, '#b88246', ink, 1.2, 4);
@@ -154,9 +164,14 @@ export const CH02_CANAL_PATISSERIE = {
       ctx.stroke();
     }
     inkRect(ctx, 282, 380, 48, 8, '#f4ecde', ink, 1.1, 2);
+    // DIFF #9: Macaron Pyramid Count at (306, 368)
     const macs = ['#f08ca0', '#96d9b3', '#f7d374', '#b49ce8'];
-    for (let r = 0; r < 3; r++) {
+    const maxRow = isVariant ? 1 : 3;
+    for (let r = 0; r < maxRow; r++) {
       for (let i = 0; i < 3 - r; i++) inkRect(ctx, 292 + i * 13 + r * 6.5, 374 - r * 9, 11, 7, macs[(r + i) % 4], ink, 1, 3);
+    }
+    if (isVariant) {
+      inkCircle(ctx, 306, 364, 7.5, '#3b73c9', ink, 1.2);
     }
 
     // DIFF #7: Tiered Pastry Cake at (222, 348)

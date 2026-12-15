@@ -23,20 +23,23 @@ export const CH01_BOOKSHOP_ATELIER = {
   roman: 'I',
   title: 'Bookshop & Apothecary Atelier',
   subtitle: 'Sunlit oak mezzanines, glowing elixirs, rare folios, and a sleepy guardian.',
+  culpritId: 'archivist',
   paletteName: P.name,
   paletteAccent: P.accent,
-  timeLimit: 115,
+  timeLimit: 120,
   diffs: [
-    { id: 'stained-sunburst', name: 'Stained-Glass Sunburst', mutation: 'swapped', x: 300, y: 82, r: 32, caption: 'Stained-glass sunburst swapped to a sapphire star', hint: 'Inspect the arched stained-glass medallion.' },
-    { id: 'brass-hourglass', name: 'Upper Brass Hourglass', mutation: 'shifted', x: 104, y: 86, r: 32, caption: 'Brass hourglass slid across the upper shelf', hint: 'Check the top shelf of the left bookcase.' },
-    { id: 'mantle-clock', name: 'Mantle Clock Hands', mutation: 'rotated', x: 494, y: 154, r: 32, caption: 'Mantle clock hands spun backward to 8:10', hint: 'Compare the brass clock on the right shelf.' },
-    { id: 'hanging-key', name: 'Mezzanine Skeleton Key', mutation: 'vanished', x: 236, y: 184, r: 28, caption: 'A brass skeleton key vanished from the rail', hint: 'Scan along the left brass balcony balusters.' },
-    { id: 'framed-moth', name: 'Herbarium Luna Moth', mutation: 'hiddenDetail', x: 300, y: 260, r: 30, caption: 'A golden luna moth emerged in the botanical frame', hint: 'Look inside the framed herbarium print.' },
-    { id: 'emerald-tome', name: 'Leaning Leather Folio', mutation: 'recolored', x: 108, y: 324, r: 38, caption: 'Emerald leather folio blushed crimson without its ribbon', hint: 'Check the middle-left oak bookshelf.' },
-    { id: 'amber-potion', name: 'Apothecary Elixir Phial', mutation: 'glowRemoved', x: 494, y: 274, r: 30, caption: 'The glowing elixir phial dimmed on the rack', hint: 'Inspect the potion bottle on the right shelf.' },
-    { id: 'porcelain-teapot', name: 'Porcelain Teapot', mutation: 'flipped', x: 316, y: 416, r: 34, caption: 'Porcelain teapot spun around with terracotta stripes', hint: 'Compare the teapot on the reading table.' },
-    { id: 'terrestrial-globe', name: 'Terrestrial Globe', mutation: 'rotated', x: 490, y: 382, r: 34, caption: 'Terrestrial globe tilted opposite over jade seas', hint: 'Study the antique globe on the right pedestal.' },
-    { id: 'tabby-cat', name: 'Sleeping Tabby Cat', mutation: 'vanished', x: 156, y: 494, r: 38, caption: 'The ginger tabby cat slipped quietly off its cushion', hint: 'Look at the velvet cushion on the rug.' },
+    { id: 'stained-sunburst', name: 'Stained-Glass Sunburst', tell: 'invertedEmblem', x: 300, y: 82, r: 32, caption: 'Stained-glass sunburst swapped to a sapphire star', hint: 'Inspect the arched stained-glass medallion.' },
+    { id: 'brass-hourglass', name: 'Upper Brass Hourglass', tell: 'shiftedConstellation', x: 104, y: 86, r: 32, caption: 'Brass hourglass slid across the upper shelf', hint: 'Check the top shelf of the left bookcase.' },
+    { id: 'balcony-berries', name: 'Balcony Ivy Blooms', tell: 'countForgery', x: 378, y: 126, r: 26, caption: 'Golden blossoms sprouted across the right balcony ivy', hint: 'Compare the potted ivy on the right mezzanine.' },
+    { id: 'mantle-clock', name: 'Mantle Clock Hands', tell: 'timepieceSlip', x: 494, y: 154, r: 32, caption: 'Mantle clock hands spun backward to 8:10', hint: 'Compare the brass clock on the right shelf.' },
+    { id: 'hanging-key', name: 'Mezzanine Skeleton Key', tell: 'missingRelic', x: 236, y: 184, r: 28, caption: 'A brass skeleton key vanished from the rail', hint: 'Scan along the left brass balcony balusters.' },
+    { id: 'framed-moth', name: 'Herbarium Luna Moth', tell: 'alteredInscription', x: 300, y: 260, r: 30, caption: 'A golden luna moth emerged in the botanical frame', hint: 'Look inside the framed herbarium print.' },
+    { id: 'emerald-tome', name: 'Leaning Leather Folio', tell: 'counterfeitHue', x: 112, y: 324, r: 38, caption: 'Emerald leather folio blushed crimson without its ribbon', hint: 'Check the middle-left oak bookshelf.' },
+    { id: 'amber-potion', name: 'Apothecary Elixir Phial', tell: 'snuffedFlame', x: 494, y: 274, r: 30, caption: 'The glowing elixir phial dimmed on the rack', hint: 'Inspect the potion bottle on the right shelf.' },
+    { id: 'porcelain-teapot', name: 'Porcelain Teapot', tell: 'mirroredSilhouette', x: 316, y: 416, r: 34, caption: 'Porcelain teapot spun around with terracotta stripes', hint: 'Compare the teapot on the reading table.' },
+    { id: 'terrestrial-globe', name: 'Terrestrial Globe', tell: 'timepieceSlip', x: 490, y: 382, r: 34, caption: 'Terrestrial globe tilted opposite over jade seas', hint: 'Study the antique globe on the right pedestal.' },
+    { id: 'tabby-cat', name: 'Sleeping Tabby Cat', tell: 'missingRelic', x: 156, y: 492, r: 36, caption: 'The ginger tabby cat slipped quietly off its cushion', hint: 'Look at the velvet cushion on the rug.' },
+    { id: 'rug-medallion', name: 'Persian Rug Star', tell: 'swappedCrest', x: 300, y: 514, r: 30, caption: 'Woven crimson rug sunburst shifted to a sapphire diamond', hint: 'Examine the center medallion woven into the Persian rug.' },
   ],
   render(ctx, isVariant) {
     const ink = P.ink;
@@ -132,6 +135,14 @@ export const CH01_BOOKSHOP_ATELIER = {
     drawFoliageCluster(ctx, 222, 127, 20, 15, ['#1f4d31', '#387d4b', '#6cb269'], 104, ink);
     drawCeramicPot(ctx, 378, 152, 26, 20, '#4a7f7d', '#6ca49f', ink);
     drawFoliageCluster(ctx, 378, 127, 20, 15, ['#1f4d31', '#3d8651', '#78bc72'], 105, ink);
+    // DIFF #3: Balcony Ivy Blooms at (378, 126)
+    if (isVariant) {
+      for (const [bx, by] of [[368, 122], [378, 117], [388, 124], [373, 132], [384, 131]]) {
+        inkCircle(ctx, bx, by, 4.2, '#ffd447', ink, 1);
+      }
+    } else {
+      inkCircle(ctx, 378, 126, 4.2, '#e83e54', ink, 1);
+    }
 
     // 4. Floor-to-Ceiling Oak Bookcases
     const drawBookcase = (bx, side) => {
@@ -380,8 +391,14 @@ export const CH01_BOOKSHOP_ATELIER = {
     ctx.strokeStyle = '#d9a952';
     ctx.lineWidth = 3;
     ctx.stroke();
-    inkPoly(ctx, [[300, 488], [364, 518], [300, 548], [236, 518]], '#2a5652', '#e5be6a', 2);
-    drawStar(ctx, 300, 518, 8, 18, 8, '#c74838', '#f2cf78', 1.1);
+    inkPoly(ctx, [[300, 488], [364, 514], [300, 540], [236, 514]], '#2a5652', '#e5be6a', 2);
+    // DIFF #12: Woven Carpet Medallion at (300, 514)
+    if (isVariant) {
+      inkPoly(ctx, [[300, 496], [322, 514], [300, 532], [278, 514]], '#2b67b8', '#ffe17a', 1.5);
+      inkCircle(ctx, 300, 514, 6.5, '#73f0e0', ink, 1.1);
+    } else {
+      drawStar(ctx, 300, 514, 8, 18, 8, '#c74838', '#f2cf78', 1.1);
+    }
     ctx.strokeStyle = '#e8d8b5';
     ctx.lineWidth = 1.4;
     for (let i = 0; i < 11; i++) {

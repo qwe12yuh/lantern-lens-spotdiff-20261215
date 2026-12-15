@@ -1,145 +1,145 @@
-// Deterministic Championship v2 showcase presets & 120/120 automated verification bridge.
+// Deterministic Showcase Presets (?shot=cover|loupe|pressure|complete) for real browser capture.
 
-import { verifyAllChaptersPixelIntegrity } from '../diff/verifyPixelIntegrity.js';
-
-export function applyShowcaseShotIfRequested(engine, hud) {
-  const params = new URLSearchParams(window.location.search);
-  const shot = params.get('shot');
-  if (!shot) return false;
-
+export function applyShowcasePreset(engine, shotName) {
   const { state } = engine;
+  const markById = (id, panel = 'left') => {
+    const diff = state.chapter.diffs.find((d) => d.id === id);
+    if (diff) engine.markDifferenceFound(diff, panel, true);
+  };
 
-  if (shot === 'cover') {
-    // Shot 1 (COVER): Warm Amber Bookshop & Apothecary Atelier — 4 numbered found rings, 6 unfound,
-    // live Narrated Discovery Log, 4/120 Wonders, 12 Chapters, 4 Modes!
+  if (shotName === 'cover') {
+    // Shot 1: Chapter I Bookshop & Apothecary Atelier — 4 numbered anomalies found, 8 unfound,
+    // burning oil-wick, live 6-Forger Deduction Strip narrowing suspects, crisp narrated discovery log!
     engine.loadChapter(engine.getChapterIndexById('atelier'), { preserveScore: false });
-    state.elapsed = 14.4;
-    state.timeLeft = 86;
-    state.score = 600;
-    const ch = state.chapter;
-    const find = (id) => ch.diffs.find((d) => d.id === id);
-
-    engine.markDifferenceFound(find('emerald-tome'), 'left', true);
-    engine.markDifferenceFound(find('amber-potion'), 'right', true);
-    engine.markDifferenceFound(find('tabby-cat'), 'left', true);
-    state.sparkles = [];
-    engine.markDifferenceFound(find('porcelain-teapot'), 'left', true);
-
-    state.foundMeta.get('emerald-tome').animAge = 2.6;
-    state.foundMeta.get('amber-potion').animAge = 2.1;
-    state.foundMeta.get('tabby-cat').animAge = 1.5;
-    state.foundMeta.get('porcelain-teapot').animAge = 0.44;
-    state.lantern.warmth = 0.56;
-    state.lantern.comboToast = null; // Keep cover uncluttered; show floating callout cleanly on credenza
-    state.callouts = state.callouts.slice(-1);
-    if (state.callouts[0]) {
-      state.callouts[0].age = 0.46;
-      state.callouts[0].y = 406;
-    }
-    state.sparkles.forEach((s) => {
-      s.age = 0.14;
-      s.x += s.vx * 0.14;
-      s.y += s.vy * 0.14;
-    });
-  } else if (shot === 'loupe') {
-    // Shot 2: Emerald Sunlit Conservatory + LIVE 2.4x Dual-Panel Magnifying Loupe + Pulsing Hint Compass!
-    engine.loadChapter(engine.getChapterIndexById('conservatory'), { preserveScore: false });
-    for (const prev of [engine.chapters[0], engine.chapters[1]]) {
-      state.clearedChapters.add(prev.id);
-      state.chapterStars.set(prev.id, 3);
-      for (const d of prev.diffs) state.atlasFoundByChapter.get(prev.id).add(d.id);
-    }
-    state.elapsed = 18.6;
-    state.timeLeft = 88;
-    state.score = 2640;
-    const ch = state.chapter;
-    const find = (id) => ch.diffs.find((d) => d.id === id);
-    for (const id of ['dome-finial', 'hanging-basket', 'mosaic-medallion', 'koi-pond']) {
-      engine.markDifferenceFound(find(id), 'left', true);
-      state.foundMeta.get(id).animAge = 2.2;
-    }
-    state.sparkles = [];
-    state.callouts = [];
-    state.lantern.comboToast = null;
-    state.lantern.warmth = 0.54;
-    // Activate pulsing Hint Compass on Copper Watering Can AND live 2.4x Dual Loupe over Botanical Bell Jar!
-    engine.triggerHint('watering-can', true);
-    if (state.activeHint) state.activeHint.age = 0.85;
-    state.loupeToggle = true;
-    state.pointer.inside = true;
-    state.pointer.plateX = 102;
-    state.pointer.plateY = 342;
-  } else if (shot === 'pressure') {
-    // Shot 3: Starlight Observatory Loft — Cool Indigo/Gold + 0:18 Crimson Urgency + ×4 KEEN EYE! + -5s Miss!
-    engine.loadChapter(engine.getChapterIndexById('observatory'), { preserveScore: false });
-    for (let i = 0; i < 3; i++) {
-      const prev = engine.chapters[i];
-      state.clearedChapters.add(prev.id);
-      state.chapterStars.set(prev.id, 3);
-      for (const d of prev.diffs) state.atlasFoundByChapter.get(prev.id).add(d.id);
-    }
-    state.elapsed = 23.6;
-    state.timeLeft = 18;
-    state.score = 4380;
-    const ch = state.chapter;
-    const find = (id) => ch.diffs.find((d) => d.id === id);
-    for (const id of ['crescent-moon', 'barn-owl', 'hanging-astrolabe', 'almanac-book', 'planetary-orrery', 'triple-candles', 'inkwell-quill']) {
-      engine.markDifferenceFound(find(id), 'right', true);
-      state.foundMeta.get(id).animAge = 2.5;
-    }
-    state.streak = 4;
-    state.hintsLeft = 1;
-    state.sparkles = [];
-    state.callouts = [];
-    state.lantern.warmth = 0.78;
-    state.lantern.comboToast = { text: '×4 KEEN EYE!', streak: 4, age: 0.75, life: 2.8 };
-    // Subtle authentic wrong-click -5s feedback ripple on open desk margin on right panel
-    state.missEffects.push({ x: 224, y: 472, panel: 'right', age: 0.22, life: 1.0, penalty: '-5s' });
-  } else if (shot === 'complete') {
-    // Shot 4: Chapter II Cleared 3-Star Breakdown + 12-Chapter Expedition Atlas + 4 Modes + 3 Tiers!
-    engine.loadChapter(engine.getChapterIndexById('patisserie'), { preserveScore: false });
-    // Mark Ch. I, III, IV cleared so Expedition Atlas looks richly progressed (30/120 + Ch. II 10 = 40/120!)
-    for (const idx of [0, 2, 3]) {
-      const prev = engine.chapters[idx];
-      state.clearedChapters.add(prev.id);
-      state.chapterStars.set(prev.id, idx === 3 ? 2 : 3);
-      for (const d of prev.diffs) state.atlasFoundByChapter.get(prev.id).add(d.id);
-    }
-    state.elapsed = 31.0;
-    state.timeLeft = 46;
-    state.score = 3850;
-    state.misses = 1;
-    for (const diff of state.chapter.diffs) {
-      engine.markDifferenceFound(diff, 'left', true);
-      state.foundMeta.get(diff.id).animAge = 2.0;
-    }
-    state.sparkles = [];
-    state.callouts = [];
-    state.lantern.comboToast = null;
-    if (state.lastCompletionSummary) {
-      state.lastCompletionSummary.accuracy = 91;
-      state.lastCompletionSummary.mistakes = 1;
-      state.lastCompletionSummary.stars = 3;
-      state.lastCompletionSummary.timeBonus = 460;
-    }
-  } else {
-    return false;
+    state.timeLeft = 96;
+    state.elapsed = 12.6;
+    markById('emerald-tome', 'left');
+    markById('hanging-key', 'left');
+    markById('tabby-cat', 'left');
+    markById('framed-moth', 'right');
+    for (const meta of state.foundMeta.values()) meta.animAge = 1.2;
+    state.callouts = [
+      {
+        x: 300,
+        y: 384,
+        panel: 'right',
+        title: 'A golden luna moth emerged in the botanical frame',
+        sub: '+300 · STREAK ×4 · INSCRIPTION',
+        age: 0.45,
+        life: 3.2,
+      },
+    ];
+    state.wick.comboToast = null;
+    state.keyboardCursor.active = false;
+    state.pointer.inside = false;
+    return true;
   }
 
-  hud.sync();
-  window.__SHOT_READY__ = true;
-  return true;
-}
+  if (shotName === 'loupe') {
+    // Shot 2: Chapter III Emerald Sunlit Conservatory — LIVE 2.4x Dual-Panel 365nm UV Prism Loupe
+    // magnifying the Pink Orchid vs Spotted Toadstools bell-jar + pulsing Hint Compass + forensic Tells!
+    engine.loadChapter(engine.getChapterIndexById('conservatory'), { preserveScore: false });
+    state.timeLeft = 88;
+    state.elapsed = 9.2;
+    markById('right-dome-lamp', 'right');
+    markById('morpho-butterfly', 'right');
+    markById('hanging-basket', 'left');
+    markById('bench-books', 'left');
+    for (const meta of state.foundMeta.values()) meta.animAge = 1.2;
+    state.callouts = [];
+    state.wick.comboToast = null;
+    state.sparkles = [];
+    state.loupeToggle = true;
+    state.lensMode = 'uv';
+    state.pointer.inside = true;
+    state.pointer.panel = 'left';
+    state.pointer.plateX = 102;
+    state.pointer.plateY = 342;
+    engine.triggerHint('koi-pond', true);
+    if (state.activeHint) state.activeHint.age = 0.85;
+    return true;
+  }
 
-export function attachVerificationBridge(engine, hud, audio, renderNow) {
-  window.__LANTERN_LENS__ = {
-    engine,
-    hud,
-    audio,
-    chapters: engine.chapters,
-    renderNow,
-    verifyAllPixelDiffs() {
-      return verifyAllChaptersPixelIntegrity(engine.chapters, engine.bakeScenePlates);
-    },
-  };
+  if (shotName === 'pressure') {
+    // Shot 3: Chapter IV Starlight Observatory Loft — 0:18 Low Oil-Wick Flame Crisis,
+    // pulsing ember vignette, -5s Soot Puff + Prescriptive Miss-Audit Toast + Keen-Eye streak + Hint Compass!
+    engine.loadChapter(engine.getChapterIndexById('observatory'), { preserveScore: false });
+    state.timeLeft = 23; // will deduct -5s down to 0:18 on triggerMiss!
+    state.elapsed = 14.3;
+    markById('crescent-moon', 'left');
+    markById('constellation-star', 'right');
+    markById('barn-owl', 'left');
+    markById('wall-starchart', 'right');
+    markById('planetary-orrery', 'left');
+    markById('compass-rose', 'right');
+    for (const meta of state.foundMeta.values()) meta.animAge = 1.2;
+    state.callouts = [];
+    state.sparkles = [];
+    engine.triggerMiss(214, 244, 'left', true);
+    state.timeLeft = 18;
+    state.shakeTime = 0;
+    if (state.missEffects[0]) state.missEffects[0].age = 0.24;
+    if (state.activeMissAudit) state.activeMissAudit.age = 0.24;
+    state.wick.sootFlash = 0.25;
+    state.wick.urgencyLevel = 0.65;
+    state.wick.oilRatio = 18 / state.timeLimit;
+    state.wick.comboToast = {
+      text: '×4 KEEN EYE · +3s OIL!',
+      streak: 4,
+      age: 0.45,
+      life: 3.0,
+    };
+    engine.triggerHint('inkwell-quill', true);
+    if (state.activeHint) state.activeHint.age = 0.72;
+    return true;
+  }
+
+  if (shotName === 'complete') {
+    // Shot 4: Rich Forger's Atlas & Case-Closed Verdict over completed Ch. II Canal-Side Patisserie —
+    // 20 Chapters (240 Slips), 6 Illustrated Guild Forger Portraits with UNMASKED wax seal, Daily Seed #4242!
+    engine.setDailySeed(4242, false);
+
+    // Populate authentic prior Expedition progress across the 20-chapter Atlas
+    const priorCleared = ['atelier', 'conservatory', 'observatory', 'nightMarket', 'clocktower', 'lighthouseKeep'];
+    for (const chId of priorCleared) {
+      const ch = engine.chapters.find((c) => c.id === chId);
+      if (!ch) continue;
+      state.clearedChapters.add(ch.id);
+      state.chapterStars.set(ch.id, 3);
+      state.dossier.unmaskedChapters.add(ch.id);
+      state.dossier.forgerUnmaskCounts.set(ch.culpritId, (state.dossier.forgerUnmaskCounts.get(ch.culpritId) || 0) + 1);
+      const set = state.atlasFoundByChapter.get(ch.id) || new Set();
+      for (const d of ch.diffs) set.add(d.id);
+      state.atlasFoundByChapter.set(ch.id, set);
+    }
+    // Partial finds on two additional chapters so Atlas feels alive
+    for (const [chId, n] of [['harbor', 7], ['cartographerDome', 5]]) {
+      const ch = engine.chapters.find((c) => c.id === chId);
+      if (!ch) continue;
+      const set = state.atlasFoundByChapter.get(ch.id) || new Set();
+      for (const d of ch.diffs.slice(0, n)) set.add(d.id);
+      state.atlasFoundByChapter.set(ch.id, set);
+    }
+
+    engine.loadChapter(engine.getChapterIndexById('patisserie'), { preserveScore: false });
+    state.score = 18450;
+    state.timeLeft = 78;
+    state.misses = 1;
+    state.elapsed = 16.2;
+    // Mark 11 slips, unmask The Glasswright early for dramatic Case-Closed verdict, then finish 12th slip!
+    const diffs = state.chapter.diffs;
+    for (let i = 0; i < diffs.length - 1; i++) {
+      engine.markDifferenceFound(diffs[i], i % 2 === 0 ? 'left' : 'right', true);
+    }
+    engine.accuseForger('glasswright', true);
+    engine.markDifferenceFound(diffs[diffs.length - 1], 'right', true);
+    for (const meta of state.foundMeta.values()) meta.animAge = 1.2;
+    state.callouts = [];
+    state.sparkles = [];
+    state.activeVerdictToast = null;
+    state.wick.comboToast = null;
+    return true;
+  }
+
+  return false;
 }

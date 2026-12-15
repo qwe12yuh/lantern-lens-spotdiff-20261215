@@ -4,6 +4,7 @@ import { drawCloud, drawWoodPlank } from '../art/architecturePrimitives.js';
 import { drawSongbird } from '../art/botanicalAndFaunaKit.js';
 import { CHAPTER_PALETTES, drawLightShaft, drawWarmGlow } from '../art/lightingAndPalettes.js';
 import { applyPaperFinish, drawStar, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
+import { drawChalkPlaque } from '../art/forensicDetailsKit.js';
 import { drawBrassGear, drawBrassLantern, drawClockDial, drawCompassRose, drawGlobe, drawHourglass } from '../art/propsAndRelicsKit.js';
 import { PLATE_H, PLATE_W } from '../config.js';
 
@@ -14,20 +15,23 @@ export const CH12_SKYSHIP_CARTOGRAPHY_DECK = {
   roman: 'XII',
   title: 'Skyship Cartography Deck',
   subtitle: 'Golden cloudsea horizon, billowing airship rigging, helm wheel, and star charts.',
+  culpritId: 'scribe',
   paletteName: P.name,
   paletteAccent: P.accent,
   timeLimit: 135,
   diffs: [
-    { id: 'airship-envelope', name: 'Dirigible Crest Emblem', mutation: 'swapped', x: 300, y: 74, r: 30, caption: 'Sunburst dirigible crest swapped to an azure star', hint: 'Check the gilded crest on the upper airship canopy.' },
-    { id: 'cloud-bird', name: 'Cloudsea Sky Falcon', mutation: 'vanished', x: 112, y: 124, r: 30, caption: 'A gilded falcon soared away across the sunset clouds', hint: 'Scan the cloudsea sky on the upper left.' },
-    { id: 'mast-pennant', name: 'Starboard Rigging Flag', mutation: 'recolored', x: 492, y: 126, r: 30, caption: 'Scarlet skyship pennant shifted emerald over the clouds', hint: 'Inspect the flag fluttering on the upper-right mast.' },
-    { id: 'port-lantern', name: 'Port Rigging Lantern', mutation: 'glowRemoved', x: 102, y: 248, r: 30, caption: 'The port-side brass rigging lamp went dark at dusk', hint: 'Compare the hanging brass lantern on the left shrouds.' },
-    { id: 'starboard-gear', name: 'Rigging Winch Gear', mutation: 'recolored', x: 500, y: 256, r: 30, caption: 'Burnished winch gear turned sea-teal on the starboard rail', hint: 'Look at the mechanical winch gear on the right.' },
-    { id: 'helm-dial', name: 'Binnacle Altimeter', mutation: 'rotated', x: 300, y: 274, r: 32, caption: 'Brass altimeter needle swung opposite on the helm binnacle', hint: 'Read the round brass dial centered behind the wheel.' },
-    { id: 'deck-globe', name: 'Navigator Cloud Globe', mutation: 'rotated', x: 116, y: 382, r: 34, caption: 'Sky-navigator globe tilted left over jade cloud maps', hint: 'Inspect the brass globe on the left deck rail.' },
-    { id: 'deck-hourglass', name: 'Watch Brass Hourglass', mutation: 'shifted', x: 486, y: 382, r: 30, caption: 'The deck watch hourglass slid inward on the binnacle', hint: 'Check the hourglass on the right deck shelf.' },
-    { id: 'helm-wheel', name: 'Captain Compass Wheel', mutation: 'swapped', x: 300, y: 454, r: 34, caption: 'Crimson compass wheel center turned sapphire silver', hint: 'Study the compass hub inside the grand helm.' },
-    { id: 'chart-bottle', name: 'Deck Signal Lamp', mutation: 'recolored', x: 174, y: 496, r: 30, caption: 'Signal deck lantern shifted from amber gold to ruby red', hint: 'Check the brass lantern resting on the lower-left planks.' },
+    { id: 'airship-envelope', name: 'Dirigible Crest Emblem', tell: 'invertedEmblem', x: 300, y: 74, r: 30, caption: 'Sunburst dirigible crest swapped to an azure star', hint: 'Check the gilded crest on the upper airship canopy.' },
+    { id: 'cloud-bird', name: 'Cloudsea Sky Falcon', tell: 'missingRelic', x: 112, y: 124, r: 30, caption: 'A gilded falcon soared away across the sunset clouds', hint: 'Scan the cloudsea sky on the upper left.' },
+    { id: 'shroud-vane', name: 'Port Wind Vane', tell: 'mirroredSilhouette', x: 206, y: 170, r: 26, caption: 'Gilded wind-vane swallow flipped direction on the port shroud', hint: 'Check the small wind vane mid-left against the sunset.' },
+    { id: 'mast-pennant', name: 'Starboard Rigging Flag', tell: 'counterfeitHue', x: 492, y: 126, r: 30, caption: 'Scarlet skyship pennant shifted emerald over the clouds', hint: 'Inspect the flag fluttering on the upper-right mast.' },
+    { id: 'port-lantern', name: 'Port Rigging Lantern', tell: 'snuffedFlame', x: 102, y: 248, r: 30, caption: 'The port-side brass rigging lamp went dark at dusk', hint: 'Compare the hanging brass lantern on the left shrouds.' },
+    { id: 'starboard-gear', name: 'Rigging Winch Gear', tell: 'mechanicalReversal', x: 500, y: 256, r: 30, caption: 'Burnished winch gear turned sea-teal on the starboard rail', hint: 'Look at the mechanical winch gear on the right.' },
+    { id: 'helm-dial', name: 'Binnacle Altimeter', tell: 'timepieceSlip', x: 300, y: 274, r: 32, caption: 'Brass altimeter needle swung opposite on the helm binnacle', hint: 'Read the round brass dial centered behind the wheel.' },
+    { id: 'deck-globe', name: 'Navigator Cloud Globe', tell: 'timepieceSlip', x: 116, y: 382, r: 34, caption: 'Sky-navigator globe tilted left over jade cloud maps', hint: 'Inspect the brass globe on the left deck rail.' },
+    { id: 'deck-hourglass', name: 'Watch Brass Hourglass', tell: 'shiftedConstellation', x: 486, y: 382, r: 30, caption: 'The deck watch hourglass slid inward on the binnacle', hint: 'Check the hourglass on the right deck shelf.' },
+    { id: 'helm-wheel', name: 'Captain Compass Wheel', tell: 'swappedCrest', x: 300, y: 454, r: 34, caption: 'Crimson compass wheel center turned sapphire silver', hint: 'Study the compass hub inside the grand helm.' },
+    { id: 'chart-bottle', name: 'Deck Signal Lamp', tell: 'counterfeitHue', x: 174, y: 492, r: 30, caption: 'Signal deck lantern shifted from amber gold to ruby red', hint: 'Check the brass lantern resting on the lower-left planks.' },
+    { id: 'log-plaque', name: 'Navigator Course Slate', tell: 'alteredInscription', x: 432, y: 492, r: 28, caption: 'Navigator chalk slate changed its solar heading to a delta peak', hint: 'Read the chalk course board on the lower-right deck.' },
   ],
   render(ctx, isVariant) {
     const ink = P.ink;
@@ -60,6 +64,8 @@ export const CH12_SKYSHIP_CARTOGRAPHY_DECK = {
 
     // DIFF #2: Sky Falcon at (112, 124)
     if (!isVariant) drawSongbird(ctx, 112, 124, '#e09a42', '#fff2cc', 1, ink);
+    // DIFF #3: Port Shroud Wind Vane at (206, 170)
+    drawSongbird(ctx, 206, 170, isVariant ? '#38b8c9' : '#f2c85b', '#fff5dc', isVariant ? -1 : 1, ink);
 
     // DIFF #3: Starboard Rigging Pennant at (492, 126)
     ctx.strokeStyle = '#3b2820';
@@ -110,13 +116,15 @@ export const CH12_SKYSHIP_CARTOGRAPHY_DECK = {
     inkCircle(ctx, 300, 454, 30, null, '#e8be66', 1.6);
     drawCompassRose(ctx, 300, 454, 21, isVariant ? '#2b67b8' : '#c9343b', isVariant ? '#a8e8ff' : '#f2ca5e', isVariant ? 0.4 : 0, ink);
 
-    // DIFF #10: Deck Signal Lantern at (174, 496)
+    // DIFF #11: Deck Signal Lantern at (174, 492)
     ctx.save();
     ctx.beginPath();
-    ctx.arc(174, 496, 29, 0, Math.PI * 2);
+    ctx.arc(174, 492, 29, 0, Math.PI * 2);
     ctx.clip();
-    drawBrassLantern(ctx, 174, 496, 1.05, true, isVariant ? '#ff5964' : '#ffe38f', 22, ink);
+    drawBrassLantern(ctx, 174, 492, 1.05, true, isVariant ? '#ff5964' : '#ffe38f', 22, ink);
     ctx.restore();
+    // DIFF #12: Navigator Course Slate at (432, 492)
+    drawChalkPlaque(ctx, 432, 492, isVariant ? 'tri' : 'sun', isVariant ? '#7df5e6' : '#ffe17a', ink);
 
     applyPaperFinish(ctx, PLATE_W, PLATE_H, 0.08, P.vignette);
   },
