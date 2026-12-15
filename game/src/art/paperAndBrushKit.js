@@ -22,8 +22,13 @@ export function getPaperGrainTile() {
   c.height = size;
   const g = c.getContext('2d', { willReadFrequently: true });
   const rng = createRng(918273);
-  g.fillStyle = '#f3ebd9';
-  g.fillRect(0, 0, size, size);
+  // Neutral paper fibers modulate both highlights and shadows under soft light.
+  const tooth = g.createImageData(size, size);
+  for (let i = 0; i < tooth.data.length; i += 4) {
+    const value = 45 + 178 * rng();
+    tooth.data.set([value + 6, value, value - 10, 255], i);
+  }
+  g.putImageData(tooth, 0, 0);
   for (let i = 0; i < 3800; i++) {
     const x = rng() * size;
     const y = rng() * size;
@@ -50,8 +55,8 @@ export function getPaperGrainTile() {
 export function applyPaperFinish(ctx, w, h, grainAlpha = 0.09, vignetteTint = 'rgba(20,12,7,0.28)') {
   const tile = getPaperGrainTile();
   ctx.save();
-  ctx.globalAlpha = grainAlpha;
-  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = grainAlpha * 1.65;
+  ctx.globalCompositeOperation = 'soft-light';
   const pat = ctx.createPattern(tile, 'repeat');
   if (pat) {
     ctx.fillStyle = pat;
@@ -135,10 +140,14 @@ export function inkPoly(ctx, pts, fill, stroke = PALETTE.inkWarm, lw = 1.3) {
 
 export function dropShadow(ctx, cx, cy, rx, ry, alpha = 0.28) {
   ctx.save();
-  ctx.fillStyle = `rgba(18,10,6,${alpha})`;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.translate(cx, cy);
+  ctx.scale(rx, ry);
+  const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  shade.addColorStop(0, `rgba(18,10,6,${alpha})`);
+  shade.addColorStop(.68, `rgba(18,10,6,${alpha * .75})`);
+  shade.addColorStop(1, 'rgba(18,10,6,0)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(-1, -1, 2, 2);
   ctx.restore();
 }
 

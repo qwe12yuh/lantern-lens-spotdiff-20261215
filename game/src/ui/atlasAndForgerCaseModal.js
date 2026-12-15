@@ -7,6 +7,7 @@ import {
   MODE_ORDER,
   PLAY_MODES,
 } from '../systems/fourModesAnd9999DailySeeds.js';
+import { portraitAt } from '../forgers/portraitEngraving.js';
 import { getAllForgers } from '../systems/sixForgersDeductionDossier.js';
 import { getTellFamily } from '../systems/twelveForgeryTellFamilies.js';
 import { getAllChapters } from '../systems/twentyChaptersAnd240Slips.js';
@@ -18,6 +19,11 @@ function escapeHtml(str) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 }
+
+const scalesIcon = `<svg viewBox="0 0 20 18" width="1.15em" height="1em" aria-hidden="true">
+  <path d="M10 1V16M4 16H16M2 4H18M5 4L1.5 11Q5 15 8.5 11ZM15 4L11.5 11Q15 15 18.5 11Z"
+    stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>`;
 
 function renderStars(count) {
   let out = '';
@@ -52,7 +58,7 @@ export function createAtlasAndForgerModalController(engine, onRefreshAll) {
       const verdictHtml =
         unmasked && culprit
           ? `<div class="verdict-card unmasked">
-              <div class="verdict-portrait">${culprit.portraitSvg}</div>
+              <div class="verdict-portrait">${portraitAt(culprit, 'verdict')}</div>
               <div class="verdict-copy">
                 <div class="verdict-stamp">UNMASKED</div>
                 <div class="verdict-name">${escapeHtml(culprit.epithet)}</div>
@@ -61,7 +67,7 @@ export function createAtlasAndForgerModalController(engine, onRefreshAll) {
               </div>
             </div>`
           : `<div class="verdict-card open-case">
-              <div class="verdict-open-title">⚖ Case Still Open — Accuse a Suspect!</div>
+              <div class="verdict-open-title">${scalesIcon} Case Still Open — Accuse a Suspect!</div>
               <div class="verdict-open-sub">Click any matching Forger portrait on the right to stamp their Case Closed for +300 Bonus.</div>
             </div>`;
 
@@ -150,7 +156,7 @@ export function createAtlasAndForgerModalController(engine, onRefreshAll) {
         .join('');
       return `
         <button type="button" class="forger-card ${isCulprit ? 'unmasked' : ''} ${row.primeSuspect ? 'prime' : ''} ${row.eliminated ? 'cleared' : ''}" data-accuse="${f.id}" title="Accuse ${escapeHtml(f.epithet)} (${escapeHtml(f.fullName)})">
-          <div class="forger-portrait">${f.portraitSvg}${isCulprit ? `<span class="forger-wax-stamp">UNMASKED</span>` : ''}</div>
+          <div class="forger-portrait">${portraitAt(f, 'atlas')}${isCulprit ? `<span class="forger-wax-stamp">UNMASKED</span>` : ''}</div>
           <div class="forger-meta">
             <div class="forger-epithet">${escapeHtml(f.epithet.replace(/^The /, ''))}</div>
             <div class="forger-tells">${tellPills}<span class="forger-score">${isCulprit ? '3/3' : unmaskedId ? 'OUT' : `${row.matchedCount}/${row.totalRequired}`}</span></div>
@@ -194,7 +200,7 @@ export function createAtlasAndForgerModalController(engine, onRefreshAll) {
           <div class="seed-picker" aria-label="Daily Case Seed 1 to 9999">
             <span class="seed-label">SEED #</span>
             <input id="daily-seed-input" class="seed-input" type="number" min="1" max="9999" value="${state.dailySeed}" />
-            <button type="button" class="seed-btn" data-seed-action="random" title="Random Seed #1–9999">🎲</button>
+            <button type="button" class="seed-btn" data-seed-action="random" title="Random Seed #1–9999"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="display:block"><rect x="1" y="1" width="14" height="14" rx="3" stroke="currentColor" fill="none"/><path d="M5 5h.1M11 5h.1M8 8h.1M5 11h.1M11 11h.1" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
             <button type="button" class="seed-btn load" data-seed-action="load">Load</button>
           </div>
         </div>
@@ -215,7 +221,7 @@ export function createAtlasAndForgerModalController(engine, onRefreshAll) {
           <button type="button" class="chapter-tile ${isCurrent ? 'current' : ''} ${cleared ? 'cleared' : ''}" data-chapter="${idx}" style="--ch-accent:${ch.paletteAccent}">
             <div class="tile-top">
               <span class="tile-roman">${escapeHtml(ch.roman)}</span>
-              <span class="tile-progress">${foundCount}/${ch.diffs.length}${unmasked ? ' ⚖' : ''}</span>
+              <span class="tile-progress">${foundCount}/${ch.diffs.length}${unmasked ? ' ' + scalesIcon : ''}</span>
             </div>
             <div class="tile-name">${escapeHtml(ch.title)}</div>
             <div class="tile-foot">

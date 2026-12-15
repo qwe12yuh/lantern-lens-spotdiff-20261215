@@ -1,5 +1,6 @@
 // Low Oil-Wick ember urgency vignette, Keen-Eye streak toast, Verdict stamp toast & Pause veil.
 
+import { drawOilFlame } from './oilLanternFlameHud.js';
 import { LEFT_PANEL, RIGHT_PANEL, RULES, STAGE_H, STAGE_W } from '../config.js';
 
 export function drawUrgencyVignette(ctx, timeLeft, elapsed) {
@@ -35,7 +36,7 @@ export function drawUrgencyVignette(ctx, timeLeft, elapsed) {
   ctx.stroke();
 
   const secs = Math.max(0, Math.ceil(timeLeft));
-  const label = `🔥 WICK LOW · 0:${String(secs).padStart(2, '0')}`;
+  const label = `WICK LOW · 0:${String(secs).padStart(2, '0')}`;
   ctx.font = '800 11.5px ui-monospace, Menlo, monospace';
   const pillW = Math.max(146, ctx.measureText(label).width + 24);
   ctx.fillStyle = 'rgba(54,12,12,0.95)';
@@ -48,7 +49,8 @@ export function drawUrgencyVignette(ctx, timeLeft, elapsed) {
   ctx.fillStyle = '#ffaba3';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(label, STAGE_W * 0.5, STAGE_H - 21.5);
+  drawOilFlame(ctx, STAGE_W * 0.5 - 56, STAGE_H - 14, 16 + pulse, true);
+  ctx.fillText(label, STAGE_W * 0.5 + 9, STAGE_H - 21.5);
   ctx.restore();
 }
 

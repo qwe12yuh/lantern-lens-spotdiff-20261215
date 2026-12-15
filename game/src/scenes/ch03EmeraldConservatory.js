@@ -10,7 +10,7 @@ import {
   drawPalmFan,
   drawSongbird,
 } from '../art/botanicalAndFaunaKit.js';
-import { CHAPTER_PALETTES, drawLightShaft } from '../art/lightingAndPalettes.js';
+import { CHAPTER_PALETTES, drawLightShaft, sunDust, wash } from '../art/lightingAndPalettes.js';
 import { applyPaperFinish, drawStar, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
 import { drawBrassLantern, drawWateringCan } from '../art/propsAndRelicsKit.js';
 import { PLATE_H, PLATE_W } from '../config.js';
@@ -44,7 +44,7 @@ export const CH03_EMERALD_CONSERVATORY = {
     const ink = P.ink;
 
     // 1. Daylight Sky & Misty Outer Botanical Park
-    vGrad(ctx, 0, 0, PLATE_W, 372, [[0, '#78c5e0'], [0.42, '#bfeaf0'], [0.85, '#ebf8db'], [1, '#cfe8c8']]);
+    vGrad(ctx, 0, 0, PLATE_W, 372, [[0, '#3596b6'], [0.42, '#a2e0e4'], [0.85, '#ebf8db'], [1, '#cfe8c8']]);
     drawCloud(ctx, 134, 60, 0.9, '#ffffff', '#dff0f2');
     drawCloud(ctx, 474, 70, 1.0, '#ffffff', '#dff0f2');
     ctx.fillStyle = 'rgba(130,186,150,0.42)';
@@ -63,15 +63,32 @@ export const CH03_EMERALD_CONSERVATORY = {
       ctx.fill();
     }
 
+    wash(ctx, 404, 51, 145, 136, '#fff8bfe6');
+    // Mist-softened trees behind the windows, seen through the glass ribs.
+    for (let x = 0; x < 620; x += 17) {
+      const height = 33 + 20 * Math.sin(x * .14) + 55 * Math.abs(x - 300) / 300;
+      wash(ctx, x, 276 - height * .28, 32, height, '#45967569');
+    }
     // 2. Vaulted Victorian Glasshouse Dome & Filigree Arches
     ctx.beginPath();
     ctx.arc(300, 256, 266, Math.PI, 0, false);
     ctx.lineTo(566, 366);
     ctx.lineTo(34, 366);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(232,250,240,0.36)';
+    ctx.fillStyle = 'rgba(232,250,240,0.14)';
     ctx.fill();
-    for (const r of [266, 206, 146]) drawWroughtArch(ctx, 300, 256, r, '#38574c', '#f5f0e2');
+    ctx.save();
+    ctx.clip();
+    for (let i = 0; i < 8; i++) {
+      const a = Math.PI + i * Math.PI / 8;
+      ctx.beginPath();
+      ctx.moveTo(300, 256);
+      ctx.arc(300, 256, 266, a + .025, a + .28);
+      ctx.fillStyle = i % 2 ? '#faffdf28' : '#2485aa1d';
+      ctx.fill();
+    }
+    ctx.restore();
+    for (const r of [266, 206, 146, 90]) drawWroughtArch(ctx, 300, 256, r, '#38574c', '#f5f0e2');
     for (let i = 0; i <= 8; i++) {
       const a = Math.PI + (i / 8) * Math.PI;
       ctx.beginPath();
@@ -84,6 +101,32 @@ export const CH03_EMERALD_CONSERVATORY = {
       ctx.lineWidth = 1.6;
       ctx.stroke();
     }
+    // Repeating cast-iron scrollwork and brass bosses follow each arch.
+    for (let i = 0; i <= 8; i++) {
+      ctx.save();
+      ctx.translate(300, 256);
+      ctx.rotate(Math.PI * (i - 4) / 8);
+      for (const r of [146, 206, 266]) {
+        inkCircle(ctx, 0, -r, 4, '#b99047', '#194136', 1.3);
+        inkCircle(ctx, -1, -r - 1, 1.6, '#fffccc', null);
+      }
+      for (const dir of [-1, 1]) {
+        ctx.save();
+        ctx.scale(dir, 1);
+        ctx.beginPath();
+        ctx.moveTo(1, -209);
+        ctx.bezierCurveTo(24, -207, 29, -228, 15, -228);
+        ctx.bezierCurveTo(5, -228, 6, -215, 15, -220);
+        ctx.moveTo(1, -148);
+        ctx.quadraticCurveTo(1, -167, 18, -167);
+        ctx.bezierCurveTo(27, -167, 23, -154, 16, -159);
+        ctx.strokeStyle = '#285545cf';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
     for (let x = 44; x <= 556; x += 64) {
       inkRect(ctx, x - 3, 254, 6, 120, '#f0ead9', '#324d43', 1.2);
       if (x < 556) drawWroughtArch(ctx, x + 32, 286, 29, '#3a594e', '#f5f0e2');
@@ -94,6 +137,9 @@ export const CH03_EMERALD_CONSERVATORY = {
     drawLightShaft(ctx, 240, 92, 175, 434, 62, 165, 'rgba(255,252,210,0.2)');
     drawLightShaft(ctx, 360, 102, 430, 434, 58, 155, 'rgba(255,252,210,0.18)');
 
+    wash(ctx, 400, 37, 123, 115, '#fff89eab');
+    sunDust(ctx, 416, -4, -245, 442, 72, 350);
+    sunDust(ctx, 365, 8, -252, 440, 21, 351);
     // DIFF #1: Cupola Roof Finial at (300, 68)
     inkRect(ctx, 282, 82, 36, 9, '#ebe2cc', ink, 1.3, 2);
     if (isVariant) {
@@ -178,7 +224,17 @@ export const CH03_EMERALD_CONSERVATORY = {
     drawButterfly(ctx, 468, 160, isVariant ? '#2287e6' : '#f28424', isVariant ? '#7ce6ff' : '#ffd25a', isVariant ? 0.34 : -0.26, 1, ink);
 
     // 4. Checkered Sage & Limestone Terrace Floor
-    drawCheckeredFloor(ctx, 0, 354, PLATE_W, 224, [[0, '#e3d8be'], [0.5, '#d1c3a5'], [1, '#b5a384']], 'rgba(130,148,126,0.24)', 10, 7);
+    drawCheckeredFloor(ctx, 0, 354, PLATE_W, 224, [[0, '#e3d8be'], [0.5, '#d1c3a5'], [1, '#b5a384']], 'rgba(71,124,107,0.36)', 10, 7);
+
+    for (const x of [49, 178, 420, 554]) {
+      wash(ctx, x, 355, 92, 31, '#173128a8');
+      wash(ctx, x - 24, 375, 76, 28, '#08684342', -.3);
+    }
+    for (const x of [245, 335, 410]) wash(ctx, x, 416, 22, 124, '#fffccd8f', .55);
+    wash(ctx, 266, 377, 120, 26, '#334337a6', -.13);
+    wash(ctx, 97, 456, 115, 17, '#3f281680');
+    wash(ctx, 165, 464, 37, 8, '#43342398');
+    wash(ctx, 99, 537, 70, 11, '#2d382882');
 
     // DIFF #8: Mosaic Tile Medallion at (506, 410)
     ctx.save();
@@ -320,10 +376,13 @@ export const CH03_EMERALD_CONSERVATORY = {
     drawWateringCan(ctx, 178, 448, isVariant ? '#2b8a83' : '#df9d48', isVariant ? '#f2cf72' : '#9c5b22', isVariant ? -1 : 1, ink);
 
     // 7. Foreground Koi Pond & DIFF #9: Koi Fish & Lotus at (376, 476)
+    wash(ctx, 367, 515, 184, 65, '#27302acc');
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(382, 502, 150, 54, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#c4baa6';
+    const coping = ctx.createLinearGradient(382, 448, 382, 556);
+    for (const [t, c] of [[0,'#ffffe1'],[.2,'#a58869'],[.62,'#e1d6b6'],[.91,'#fff8d9'],[1,'#85745a']]) coping.addColorStop(t, c);
+    ctx.fillStyle = coping;
     ctx.fill();
     ctx.strokeStyle = ink;
     ctx.lineWidth = 2;
@@ -332,12 +391,26 @@ export const CH03_EMERALD_CONSERVATORY = {
     ctx.ellipse(382, 502, 136, 43, 0, 0, Math.PI * 2);
     ctx.clip();
     drawWaterSurface(ctx, 240, 456, 286, 96, '#2ea1a8', '#166673', 'rgba(218,252,255,0.35)', 325);
+    wash(ctx, 340, 479, 100, 26, '#bbffea6e');
+    for (const [x, y] of [[286,501],[446,516],[392,487]]) {
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.ellipse(x, y, 22 + i * 8, 7 + i * 4, -.08, .36, Math.PI * 1.8);
+        ctx.strokeStyle = i === 1 ? '#c5fff790' : '#84eee46b';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    }
     const drawPad = (px, py, pr, a0) => {
       ctx.beginPath();
       ctx.moveTo(px, py);
       ctx.arc(px, py, pr, a0 + 0.3, a0 + Math.PI * 2 - 0.3);
       ctx.closePath();
-      ctx.fillStyle = '#3c9957';
+      const lily = ctx.createLinearGradient(px, py - pr, px, py + pr);
+      lily.addColorStop(0, '#a2d969');
+      lily.addColorStop(.35, '#4da766');
+      lily.addColorStop(1, '#196052');
+      ctx.fillStyle = lily;
       ctx.fill();
       ctx.strokeStyle = ink;
       ctx.lineWidth = 1.2;
@@ -369,6 +442,8 @@ export const CH03_EMERALD_CONSERVATORY = {
     drawFoliageCluster(ctx, 34, 542, 40, 32, ['#143d25', '#286b40', '#58ad68'], 340, ink);
     drawFoliageCluster(ctx, 560, 542, 44, 34, ['#143d25', '#286b40', '#58ad68'], 341, ink);
 
+    sunDust(ctx, 503, 20, -215, 465, 38, 355);
+    wash(ctx, 294, 357, 66, 12, '#cafbff5e');
     applyPaperFinish(ctx, PLATE_W, PLATE_H, 0.075, P.vignette);
   },
 };

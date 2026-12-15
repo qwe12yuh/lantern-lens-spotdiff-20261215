@@ -2,7 +2,7 @@
 
 import { drawWoodPlank } from '../art/architecturePrimitives.js';
 import { drawCeramicPot, drawFoliageCluster, drawTabbyCat } from '../art/botanicalAndFaunaKit.js';
-import { CHAPTER_PALETTES, drawLightShaft } from '../art/lightingAndPalettes.js';
+import { CHAPTER_PALETTES, drawLightShaft, sunDust, wash } from '../art/lightingAndPalettes.js';
 import { applyPaperFinish, drawStar, dropShadow, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
 import {
   drawBookRow,
@@ -56,6 +56,15 @@ export const CH01_BOOKSHOP_ATELIER = {
       ctx.stroke();
     }
 
+    wash(ctx, 300, 93, 162, 200, '#fff6baa8');
+    // Warm damask and shaded seams recessed behind the balcony.
+    for (let y = 220; y < 322; y += 24) {
+      for (let x = 214; x < 410; x += 28) {
+        drawStar(ctx, x, y, 4, 6, 2, '#74320a25', null);
+      }
+    }
+    vGrad(ctx, 192, 204, 216, 58, [[0, '#431c0bc2'], [1, '#68280c00']]);
+
     // 2. Arched Stained-Glass Transom Window
     ctx.save();
     ctx.beginPath();
@@ -85,6 +94,17 @@ export const CH01_BOOKSHOP_ATELIER = {
       ctx.stroke();
     }
     ctx.beginPath();
+    ctx.arc(300, 132, 89, Math.PI, 0, false);
+    ctx.strokeStyle = '#683a23';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = Math.PI + (i + .5) * Math.PI / 8;
+      const x = 300 + Math.cos(a) * 77, y = 132 + Math.sin(a) * 77;
+      inkCircle(ctx, x, y, 6.8, i % 2 ? '#cf664c' : '#217975', '#4b2b26', 1.5);
+      inkCircle(ctx, x - 1, y - 2, 2.5, '#ffe9a2', null);
+    }
+    ctx.beginPath();
     ctx.arc(300, 132, 64, Math.PI, 0, false);
     ctx.strokeStyle = '#332218';
     ctx.lineWidth = 2.3;
@@ -102,6 +122,8 @@ export const CH01_BOOKSHOP_ATELIER = {
     ctx.strokeStyle = '#d1a14d';
     ctx.lineWidth = 1.6;
     ctx.stroke();
+
+    wash(ctx, 296, 127, 96, 89, '#fff19d97');
 
     // DIFF #1: Stained-glass medallion at (300, 82)
     inkCircle(ctx, 300, 82, 23, isVariant ? '#2b5ea8' : '#e69b2e', ink, 2.1);
@@ -151,8 +173,12 @@ export const CH01_BOOKSHOP_ATELIER = {
       drawWoodPlank(ctx, bx, 28, 11, 432, '#794b2d', '#4f2f1a', 112 + side, ink);
       drawWoodPlank(ctx, bx + 169, 28, 11, 432, '#794b2d', '#4f2f1a', 114 + side, ink);
       for (const [i, sy] of [106, 188, 268, 348, 428].entries()) {
-        ctx.fillStyle = 'rgba(18,10,6,0.44)';
-        ctx.fillRect(bx + 11, sy - 66, 158, 16);
+        vGrad(ctx, bx + 11, sy - 76, 158, 76,
+          [[0, '#10091acc'], [.56, '#411e1a33'], [.94, '#d0792c30'], [1, '#32150b4f']]);
+        for (const edge of [bx + 5, bx + 175]) {
+          inkRect(ctx, edge - 5, sy - 6, 10, 17, '#b37237', ink, 1, 2);
+          inkCircle(ctx, edge, sy + 2, 3.3, '#f5cb6b', '#49281a', 1);
+        }
         drawWoodPlank(ctx, bx + 8, sy, 164, 11, '#8d5b37', '#5c381f', 120 + side * 10 + i, ink);
       }
     };
@@ -276,6 +302,14 @@ export const CH01_BOOKSHOP_ATELIER = {
       { w: 16, h: 54, color: '#6b364a', highlight: '#8c4d65', shade: '#45202e' },
       { w: 18, h: 50, color: '#35615c', highlight: '#4e857e', shade: '#203f3c' },
     ], ink);
+    for (const bx of [14, 406]) {
+      for (const sy of [106, 188, 268, 348, 428]) {
+        vGrad(ctx, bx + 11, sy - 75, 158, 75, [[0,'#14091eaa'], [.43,'#24183205'], [.93,'#cc6b210a'], [1,'#220b1466']]);
+      }
+      wash(ctx, bx + 94, 19, 98, 6, '#ffb54e75');
+      drawStar(ctx, bx + 90, 21, 4, 7, 2.7, '#ffcc6d', ink, .8);
+    }
+    wash(ctx, 501, 272, 75, 68, '#26baa12b');
     // Recessed apothecary niche & DIFF #7: Glowing Elixir Phial at (494, 274), clipped to r=29!
     inkRect(ctx, 470, 246, 48, 52, '#29170f', '#c99944', 1.4, 4);
     ctx.save();
@@ -326,6 +360,8 @@ export const CH01_BOOKSHOP_ATELIER = {
     ctx.moveTo(350, 204);
     ctx.lineTo(350, 256);
     ctx.stroke();
+    wash(ctx, 250, 268, 48, 68, '#fff586b8');
+    wash(ctx, 350, 268, 48, 68, '#fff586b8');
     drawBrassLantern(ctx, 250, 268, 0.9, true, '#ffe394', 28, ink);
     drawBrassLantern(ctx, 350, 268, 0.9, true, '#ffe394', 28, ink);
 
@@ -371,7 +407,9 @@ export const CH01_BOOKSHOP_ATELIER = {
     inkRect(ctx, 204, 332, 192, 92, '#4a2d1b', ink, 1.5, 2);
     for (const px of [214, 276, 338]) {
       inkRect(ctx, px, 342, 50, 72, '#5e3a23', '#361f12', 1.4, 2);
-      inkRect(ctx, px + 5, 347, 40, 62, '#6c442a', '#8c5c3a', 1, 1);
+      drawWoodPlank(ctx, px + 5, 347, 40, 62, '#885633', '#4c261d', px, '#ab7545');
+      inkCircle(ctx, px + 25, 358, 4, '#c68a37', ink, 1.3);
+      inkCircle(ctx, px + 24, 357, 1.6, '#ffea95', null);
     }
     inkRect(ctx, 214, 310, 38, 12, '#7d3036', ink, 1.1, 1.5);
     inkRect(ctx, 218, 300, 30, 10, '#2f5c57', ink, 1.1, 1.5);
@@ -381,7 +419,35 @@ export const CH01_BOOKSHOP_ATELIER = {
     for (let row = 0; row < 6; row++) {
       drawWoodPlank(ctx, 0, 450 + row * 22, PLATE_W, 22, row % 2 ? '#6e4429' : '#633c23', '#492b18', 170 + row, ink);
     }
-    inkPoly(ctx, [[86, 468], [514, 468], [558, 568], [42, 568]], '#752527', ink, 2);
+    wash(ctx, 300, 462, 350, 27, '#190b12db');
+    ctx.save();
+    ctx.shadowColor = '#180916d4';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 6;
+    inkPoly(ctx, [[86, 468], [514, 468], [558, 568], [42, 568]], '#812334', ink, 2);
+    ctx.restore();
+    ctx.save();
+    ctx.clip();
+    // Alternating warp and weft and two mirrored bands of kilim diamonds.
+    for (let y = 468; y < 566; y += 2) {
+      ctx.fillStyle = y % 4 ? '#ffce8023' : '#18082442';
+      ctx.fillRect(40, y, 520, .8);
+    }
+    for (let x = 42; x < 560; x += 3) {
+      ctx.fillStyle = '#ffc37818';
+      ctx.fillRect(x, 468, .7, 100);
+    }
+    for (const dir of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        const x = 300 + dir * (83 + i * 21);
+        for (const y of [490, 540]) {
+          inkPoly(ctx, [[x-10,y],[x,y-7],[x+10,y],[x,y+7]], '#513039', '#c98c56', 1);
+          drawStar(ctx, x, y, 4, 4, 1.5, '#ffbd70', null);
+        }
+      }
+      drawStar(ctx, 300 + dir * 138, 515, 8, 18, 9, '#28625c', '#d3a558', 1.5);
+    }
+    ctx.restore();
     ctx.beginPath();
     ctx.moveTo(106, 478);
     ctx.lineTo(494, 478);
@@ -435,6 +501,10 @@ export const CH01_BOOKSHOP_ATELIER = {
     ctx.fillStyle = '#b53a2e';
     ctx.fillRect(223, 423, 7, 7);
 
+    ctx.fillStyle = '#ad8156';
+    for (const x of [233, 262]) {
+      for (let i = 0; i < 3; i++) ctx.fillRect(x, 427 + 3 * i, 17 + 4 * (i % 2), .9);
+    }
     // Teacup & Saucer
     ctx.beginPath();
     ctx.ellipse(384, 426, 15, 4.5, 0, 0, Math.PI * 2);
@@ -473,10 +543,16 @@ export const CH01_BOOKSHOP_ATELIER = {
     ctx.stroke();
     drawTabbyCat(ctx, 156, 494, isVariant ? 'vanished' : 'sleeping', ink);
 
+    wash(ctx, 50, 536, 52, 11, '#160c10bf');
     // Foreground potted plant
     drawCeramicPot(ctx, 48, 536, 34, 30, '#b85c3b', '#d97a54', ink);
     drawFoliageCluster(ctx, 48, 494, 26, 22, ['#1c452b', '#337544', '#63ab62'], 198, ink);
 
+    wash(ctx, 134, 520, 155, 40, '#ffae3d38', -.2);
+    wash(ctx, 298, 424, 165, 52, '#ffd97040');
+    sunDust(ctx, 268, 97, -171, 420, 43, 172);
+    sunDust(ctx, 353, 99, -164, 402, 30, 173);
+    wash(ctx, 304, 140, 84, 22, '#ffed9385');
     applyPaperFinish(ctx, PLATE_W, PLATE_H, 0.085, P.vignette);
   },
 };

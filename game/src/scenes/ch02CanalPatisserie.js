@@ -10,7 +10,7 @@ import {
   drawWoodPlank,
 } from '../art/architecturePrimitives.js';
 import { drawBloomCluster, drawFoliageCluster, drawSongbird } from '../art/botanicalAndFaunaKit.js';
-import { CHAPTER_PALETTES, drawWarmGlow } from '../art/lightingAndPalettes.js';
+import { CHAPTER_PALETTES, drawWarmGlow, sunDust, wash } from '../art/lightingAndPalettes.js';
 import { applyPaperFinish, inkCircle, inkPoly, inkRect, roundedPath, vGrad } from '../art/paperAndBrushKit.js';
 import { PLATE_H, PLATE_W } from '../config.js';
 
@@ -44,6 +44,8 @@ export const CH02_CANAL_PATISSERIE = {
 
     // 1. Mediterranean Golden-Hour Sky & Distant Venetian Canal Facades
     vGrad(ctx, 0, 0, PLATE_W, 330, [[0, '#6fb1d4'], [0.48, '#a8d6e6'], [0.85, '#f6dfb8'], [1, '#f4c58e']]);
+    wash(ctx, 369, 55, 189, 120, '#ffefaaed');
+    inkCircle(ctx, 369, 55, 27, '#fff7c5', null);
     drawCloud(ctx, 438, 66, 1.05, '#fff8ea', '#e8d7c0');
 
     inkRect(ctx, 396, 134, 82, 186, '#e6b88e', ink, 1.3);
@@ -74,6 +76,14 @@ export const CH02_CANAL_PATISSERIE = {
     ctx.fillStyle = '#e39671';
     ctx.fillRect(482, 320, 110, 58);
     ctx.restore();
+
+    wash(ctx, 470, 428, 54, 178, '#ffe49974');
+    for (let i = 0; i < 64; i++) {
+      const y = 352 + i * 3.4;
+      const x = 470 + Math.sin(i * 7) * (6 + i * .45);
+      ctx.fillStyle = i % 4 ? '#fed98b85' : '#ffffdfc9';
+      ctx.fillRect(x - 8, y, 7 + (i % 7) * 3, 1.5);
+    }
 
     // 2. Patisserie Townhouse Roof & Chimney
     drawRoofTiles(ctx, 10, 86, 386, 48, '#c95c3f', '#b24b31', 4, 15, ink);
@@ -201,6 +211,7 @@ export const CH02_CANAL_PATISSERIE = {
     ctx.textBaseline = 'middle';
     ctx.fillText('LA LANTERNE PATISSERIE', 174, 210.5);
 
+    vGrad(ctx, 36, 258, 336, 83, [[0,'#2a151c70'], [1,'#63211100']]);
     drawFabricAwning(
       ctx,
       36,
@@ -224,6 +235,7 @@ export const CH02_CANAL_PATISSERIE = {
     ctx.lineWidth = 1.6;
     ctx.stroke();
 
+    wash(ctx, 234, 345, 105, 87, '#ffc6563b');
     // 5. Cobblestone Quay & DIFF #8: Chalkboard Menu at (82, 418)
     drawStoneWall(ctx, 0, 440, 396, 44, ['#d6c2a3', '#c7b293', '#dfccb0'], '#695848', 214, 3, 12);
     drawStoneWall(ctx, 0, 484, 396, 24, ['#8c7d6d', '#7a6c5d', '#998977'], '#473c32', 215, 2, 10);
@@ -396,6 +408,8 @@ export const CH02_CANAL_PATISSERIE = {
     ctx.restore();
 
     drawFoliageCluster(ctx, 32, 530, 36, 28, ['#1b4d32', '#347d4e', '#6cb872'], 226, ink);
+    sunDust(ctx, 376, 42, -184, 432, 56, 212);
+    wash(ctx, 94, 412, 114, 145, '#57233738');
     applyPaperFinish(ctx, PLATE_W, PLATE_H, 0.08, P.vignette);
   },
 };

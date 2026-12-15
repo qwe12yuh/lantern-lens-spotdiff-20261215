@@ -89,8 +89,8 @@ export function renderExhibitionStage(ctx, engine) {
     for (const diff of state.chapter.diffs) {
       if (!state.foundIds.has(diff.id)) continue;
       const meta = state.foundMeta.get(diff.id) || { order: 1, animAge: 1 };
-      stageLayers.drawNumberedFoundMarker(ctx, LEFT_PANEL, diff, meta, state.elapsed);
-      stageLayers.drawNumberedFoundMarker(ctx, RIGHT_PANEL, diff, meta, state.elapsed);
+      stageLayers.drawNumberedFoundMarker(ctx, LEFT_PANEL, diff, meta, state.elapsed, state.chapter.diffs);
+      stageLayers.drawNumberedFoundMarker(ctx, RIGHT_PANEL, diff, meta, state.elapsed, state.chapter.diffs);
     }
   }
 
@@ -114,8 +114,10 @@ export function renderExhibitionStage(ctx, engine) {
     }
   }
   if (stageLayers.drawDiscoveryCallout) {
-    for (const c of state.callouts) {
-      stageLayers.drawDiscoveryCallout(ctx, c.panel === 'right' ? RIGHT_PANEL : LEFT_PANEL, c);
+    // The log retains the previous pin. Give the most recent caption its own clear space.
+    const latest = state.callouts.at(-1);
+    if (latest && !state.activeMissAudit) {
+      stageLayers.drawDiscoveryCallout(ctx, [LEFT_PANEL, RIGHT_PANEL], latest, state.chapter.diffs);
     }
   }
 

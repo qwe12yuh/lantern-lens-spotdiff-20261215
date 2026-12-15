@@ -8,7 +8,7 @@ export const LENS_SPECTRUMS = Object.freeze({
     id: 'daylight',
     label: 'Daylight',
     shortLabel: 'DAYLIGHT',
-    badgePrefix: '◎ 2.4× DAY',
+    badgePrefix: '2.4× · DAYLIGHT',
     rimLight: '#fff4c4',
     rimMid: '#dfa94b',
     rimDark: '#7a561d',
@@ -20,7 +20,7 @@ export const LENS_SPECTRUMS = Object.freeze({
     id: 'oil',
     label: 'Warm Oil-Lamp',
     shortLabel: 'OIL-LAMP',
-    badgePrefix: '☼ 2.4× OIL',
+    badgePrefix: '2.4× · OIL-LAMP',
     rimLight: '#ffe8a8',
     rimMid: '#e89638',
     rimDark: '#7d4414',
@@ -32,7 +32,7 @@ export const LENS_SPECTRUMS = Object.freeze({
     id: 'uv',
     label: '365nm UV Prism',
     shortLabel: '365nm UV',
-    badgePrefix: '✦ 2.4× UV',
+    badgePrefix: '2.4× · 365nm UV',
     rimLight: '#e0d1ff',
     rimMid: '#8a66e8',
     rimDark: '#36216b',
@@ -67,11 +67,17 @@ export function drawDualPanelSpectralLoupe(ctx, state) {
 
   const renderSingleLens = (panel, plateCanvas, sideTag, isVariantPlate) => {
     const cx = panel.x + px;
-    const cy = panel.y + py;
+    // Lift the glass over a nearby lower pin so its number remains readable.
+    const lift = Math.max(0, ...state.chapter.diffs.map(d => {
+      if (!state.foundIds.has(d.id) || d.y <= py || py < radius + 96) return 0;
+      const clearance = radius + d.r + 26;
+      return Math.min(59, (d.y - py) * 1.5, Math.sqrt(Math.max(0, clearance ** 2 - (d.x - px) ** 2)) - (d.y - py));
+    }));
+    const cy = panel.y + py - lift;
 
     ctx.save();
     // Mahogany & brass handle angled away from neighboring props
-    const handleAng = px < 220 ? 1.98 : 0.76;
+    const handleAng = lift > 0 ? 0.52 : px < 220 ? 1.98 : 0.76;
     const hx1 = cx + Math.cos(handleAng) * (radius + 4);
     const hy1 = cy + Math.sin(handleAng) * (radius + 4);
     const hx2 = cx + Math.cos(handleAng) * (radius + 35);
@@ -168,7 +174,12 @@ export function drawDualPanelSpectralLoupe(ctx, state) {
     ctx.fillStyle = gl;
     ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
-    ctx.strokeStyle = 'rgba(255,255,248,0.44)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius - 5, Math.PI * 1.08, Math.PI * 1.52);
+    ctx.quadraticCurveTo(cx - 30, cy - 44, cx - 68, cy - 17);
+    ctx.fillStyle = '#efffff42';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,248,0.72)';
     ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.arc(cx, cy, radius - 9, Math.PI * 1.12, Math.PI * 1.44);
@@ -191,31 +202,60 @@ export function drawDualPanelSpectralLoupe(ctx, state) {
 
     // Beveled spectral brass bezel
     const rg = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
-    rg.addColorStop(0, lens.rimLight);
-    rg.addColorStop(0.35, lens.rimMid);
-    rg.addColorStop(0.7, lens.rimDark);
-    rg.addColorStop(1, lens.rimLight);
+    for (const [t, color] of [[0,'#793811'],[0.12,'#fffab0'],[0.31,'#b4681e'],[0.5,'#ffdc81'],
+      [0.63,'#fff5b5'],[0.78,'#985121'],[0.94,'#ffd464'],[1,'#542c17']]) rg.addColorStop(t, color);
     ctx.beginPath();
-    ctx.arc(cx, cy, radius + 3.5, 0, Math.PI * 2);
+    ctx.arc(cx, cy, radius + 5, 0, Math.PI * 2);
     ctx.strokeStyle = rg;
-    ctx.lineWidth = 6.5;
+    ctx.lineWidth = 9;
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(cx, cy, radius + 7, 0, Math.PI * 2);
+    ctx.arc(cx, cy, radius + 10, 0, Math.PI * 2);
     ctx.strokeStyle = '#180f08';
     ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    // Engraved top magnification & spectrum badge
-    const badgeY = cy - radius - 18 < panel.y + 18 ? cy + radius + 18 : cy - radius - 18;
-    const badgeX = Math.max(panel.x + 62, Math.min(panel.x + panel.w - 62, cx));
-    ctx.fillStyle = lens.id === 'uv' ? 'rgba(24,15,48,0.95)' : 'rgba(26,16,10,0.95)';
-    ctx.strokeStyle = lens.rimMid;
-    ctx.lineWidth = 1.5;
+    ctx.save();
+    ctx.translate(cx, cy);
     ctx.beginPath();
-    ctx.roundRect(badgeX - 58, badgeY - 10, 116, 20, 7);
+    ctx.arc(0, 0, radius + 1, 0, Math.PI * 2);
+    ctx.strokeStyle = lens.rimDark;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.strokeStyle = lens.rimMid;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    for (let i = 0; i < 96; i++) {
+      ctx.rotate(Math.PI / 48);
+      ctx.beginPath();
+      ctx.moveTo(radius + (i % 4 ? 6.5 : 4), 0);
+      ctx.lineTo(radius + 9, 0);
+      ctx.strokeStyle = '#38200b';
+      ctx.lineWidth = i % 4 ? 0.85 : 1.6;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Engraved top magnification & spectrum badge
+    const above = cy - radius - 22;
+    const topPin = state.chapter.diffs.some(d => state.foundIds.has(d.id) &&
+      Math.abs(panel.x + d.x - cx) < 76 + d.r && Math.abs(panel.y + d.y - above) < d.r + 20);
+    const lateral = topPin && above >= panel.y + 18 ? (px < panel.w / 2 ? 132 : -132) : 0;
+    const badgeY = lateral ? cy - 66 : above < panel.y + 18 ? cy + radius + 22 : above;
+    const badgeX = Math.max(panel.x + 76, Math.min(panel.x + panel.w - 76, cx + lateral));
+    ctx.fillStyle = lens.id === 'uv' ? 'rgba(24,15,48,0.95)' : 'rgba(26,16,10,0.95)';
+    ctx.strokeStyle = rg;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(badgeX - 69, badgeY - 10, 138, 20, 6);
     ctx.fill();
     ctx.stroke();
+    for (const dx of [-61, 61]) {
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(badgeX + dx, badgeY, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.fillStyle = lens.rimLight;
     ctx.font = '800 10px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.textAlign = 'center';

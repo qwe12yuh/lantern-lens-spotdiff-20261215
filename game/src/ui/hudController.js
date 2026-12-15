@@ -92,7 +92,7 @@ export function createHudController(engine, audio, onRefreshAll) {
     els.blinkBtn.disabled = state.shutterBlinkCooldown > 0 || state.phase !== 'playing';
     els.undoBtn.disabled = !engine.canUndo() || state.phase !== 'playing';
     els.pauseBtn.textContent = state.phase === 'paused' ? '▶' : '❚❚';
-    els.muteBtn.textContent = audio.isMuted() ? '🔇' : '🔊';
+    els.muteBtn.setAttribute('aria-pressed', String(audio.isMuted()));
   }
 
   els.atlasBtn.addEventListener('click', () => {

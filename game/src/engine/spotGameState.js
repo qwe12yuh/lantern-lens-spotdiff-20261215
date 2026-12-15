@@ -258,7 +258,8 @@ export function createForgerAtlasEngine(audio) {
     if (state.activeHint && state.activeHint.diffId === diff.id) state.activeHint = null;
     state.activeMissAudit = null;
 
-    emitDiscoverySparkles(state.sparkles, diff.x, diff.y, diff.r, 18);
+    // Eight fine glints leave the reticle and evidence number legible during the burst.
+    emitDiscoverySparkles(state.sparkles, diff.x, diff.y, diff.r, 8);
     state.callouts.push({
       x: diff.x,
       y: diff.y,

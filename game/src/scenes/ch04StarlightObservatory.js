@@ -2,8 +2,8 @@
 
 import { drawWoodPlank } from '../art/architecturePrimitives.js';
 import { drawBarnOwl } from '../art/botanicalAndFaunaKit.js';
-import { CHAPTER_PALETTES, drawStarfield, drawWarmGlow } from '../art/lightingAndPalettes.js';
-import { applyPaperFinish, drawStar, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
+import { CHAPTER_PALETTES, drawLightShaft, drawStarfield, drawWarmGlow, wash } from '../art/lightingAndPalettes.js';
+import { applyPaperFinish, createRng, drawStar, inkCircle, inkPoly, inkRect, vGrad } from '../art/paperAndBrushKit.js';
 import { drawBookRow, drawCompassRose } from '../art/propsAndRelicsKit.js';
 import { PLATE_H, PLATE_W } from '../config.js';
 
@@ -37,6 +37,16 @@ export const CH04_STARLIGHT_OBSERVATORY = {
 
     // 1. Midnight Timber Loft Walls, Rafters & Draped Velvet Swags
     vGrad(ctx, 0, 0, PLATE_W, PLATE_H, [[0, '#141b30'], [0.45, '#1d243d'], [0.72, '#27202e'], [1, '#1a141c']]);
+    wash(ctx, 300, 148, 282, 290, '#617bc486');
+    wash(ctx, 325, 322, 193, 55, '#819cff47');
+    for (let x = 22; x < PLATE_W; x += 28) {
+      const timber = ctx.createLinearGradient(x, 0, x + 28, 0);
+      timber.addColorStop(0, '#02041973');
+      timber.addColorStop(.15, '#798acc29');
+      timber.addColorStop(1, '#34204908');
+      ctx.fillStyle = timber;
+      ctx.fillRect(x, 0, 28, 362);
+    }
     ctx.strokeStyle = 'rgba(8,10,20,0.36)';
     ctx.lineWidth = 1.4;
     for (let px = 22; px < PLATE_W; px += 28) {
@@ -65,6 +75,41 @@ export const CH04_STARLIGHT_OBSERVATORY = {
     ctx.fill();
     ctx.stroke();
 
+    for (const side of [1, -1]) {
+      ctx.save();
+      if (side === -1) { ctx.translate(600, 0); ctx.scale(-1, 1); }
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(106, 0);
+      ctx.quadraticCurveTo(64, 60, 0, 116);
+      ctx.clip();
+      for (let i = 0; i < 5; i++) {
+        const x = 18 + i * 23;
+        const velvet = ctx.createLinearGradient(x - 14, 0, x + 7, 9);
+        velvet.addColorStop(0, '#321125');
+        velvet.addColorStop(.28, '#711536');
+        velvet.addColorStop(.54, '#bf4053');
+        velvet.addColorStop(.77, '#821739');
+        velvet.addColorStop(1, '#260d20');
+        inkPoly(ctx, [[x-15,0],[x+12,0],[x-45,125],[x-75,125]], velvet, null);
+      }
+      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(99, 0);
+      ctx.quadraticCurveTo(57, 60, 0, 108);
+      ctx.strokeStyle = '#ffd389';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(115, 0);
+      ctx.quadraticCurveTo(67, 70, 0, 127);
+      ctx.strokeStyle = '#eeae4e';
+      ctx.lineWidth = 5;
+      ctx.setLineDash([1.4, 6]);
+      ctx.stroke();
+      ctx.restore();
+    }
     // DIFF #5: Framed celestial hemisphere print on right wall at (460, 238)
     inkRect(ctx, 439, 224, 42, 28, '#6e452a', ink, 1.4, 2);
     inkRect(ctx, 443, 228, 34, 20, isVariant ? '#203259' : '#e6d3ab', ink, 1);
@@ -87,11 +132,31 @@ export const CH04_STARLIGHT_OBSERVATORY = {
     ctx.fill();
     ctx.clip();
 
+    // Violet gas, cool starlight and a dark dust lane sweep across the oculus.
+    const rng = createRng(409);
+    for (let i = 0; i < 120; i++) {
+      const x = 170 + rng() * 260;
+      const y = 168 - (x - 300) * .56 + Math.sin(x / 39) * 14 + (rng() - .5) * 59;
+      const pigment = ['#934eff38', '#56d9ff35', '#f99aff26', '#3156fb50'][i % 4];
+      wash(ctx, x, y, 14 + rng() * 32, 4 + rng() * 20, pigment, -.48);
+    }
+    wash(ctx, 298, 174, 138, 15, '#100d3466', -.59);
+    for (let i = 0; i < 330; i++) {
+      const x = 176 + rng() * 248, y = 22 + rng() * 248;
+      if (Math.hypot(x - 246, y - 90) < 37 || Math.hypot(x - 380, y - 112) < 37) continue;
+      ctx.fillStyle = i % 3 ? '#e6fbffa1' : '#c6d1ff7e';
+      ctx.fillRect(x, y, 1.1, 1.1);
+    }
+    for (const [x, y] of [[322,65],[280,198],[348,219],[214,153],[319,133]]) {
+      wash(ctx, x, y, 16, 16, '#78dfff91');
+      drawStar(ctx, x, y, 4, 5.2, 1.2, '#fffbe2', null);
+    }
+    wash(ctx, 245, 90, 72, 72, '#8cbcff5a');
     drawStarfield(ctx, 176, 22, 248, 248, 65, 401, [
       { x: 246, y: 90, r: 34 },
       { x: 380, y: 112, r: 34 },
     ]);
-    ctx.strokeStyle = 'rgba(130,170,255,0.14)';
+    ctx.strokeStyle = 'rgba(130,170,255,0.053)';
     ctx.lineWidth = 28;
     ctx.beginPath();
     ctx.arc(280, 258, 165, Math.PI * 1.15, Math.PI * 1.85);
@@ -145,7 +210,11 @@ export const CH04_STARLIGHT_OBSERVATORY = {
     ctx.restore();
 
     inkCircle(ctx, 300, 146, 125, null, '#4a3121', 11);
-    inkCircle(ctx, 300, 146, 125, null, '#d4a650', 2.2);
+    const gilt = ctx.createLinearGradient(186, 38, 418, 255);
+    for (const [t,c] of [[0,'#754026'],[.2,'#fff3a0'],[.4,'#bd873f'],[.55,'#734021'],[.68,'#ffea87'],[1,'#b17839']]) gilt.addColorStop(t,c);
+    inkCircle(ctx, 300, 146, 125, null, gilt, 4);
+    inkCircle(ctx, 300, 146, 130, null, gilt, 1);
+    inkCircle(ctx, 300, 146, 120, null, gilt, 1);
     for (let deg = 0; deg < 24; deg++) {
       const a = (deg / 24) * Math.PI * 2;
       ctx.strokeStyle = deg % 2 === 0 ? '#ffe08a' : '#a87d34';
@@ -156,6 +225,9 @@ export const CH04_STARLIGHT_OBSERVATORY = {
       ctx.stroke();
     }
 
+    drawLightShaft(ctx, 244, 128, 353, 427, 54, 134, 'rgba(148,195,255,0.135)');
+    drawLightShaft(ctx, 328, 133, 460, 396, 18, 48, 'rgba(119,195,255,0.12)');
+    wash(ctx, 168, 327, 65, 59, '#ffb23e43');
     // 3. Attic Crossbeams, Wall Shelf & DIFF #5: Celestial Almanac at (68, 266)
     drawWoodPlank(ctx, 0, 204, 174, 14, '#6e452b', '#472a18', 410, ink);
     drawWoodPlank(ctx, 426, 138, 174, 14, '#6e452b', '#472a18', 411, ink);
@@ -211,16 +283,18 @@ export const CH04_STARLIGHT_OBSERVATORY = {
     ctx.translate(474, 298);
     inkCircle(ctx, 4, 15, 7, '#c4933f', ink, 1.3);
     ctx.rotate(-0.44);
+    // Polished eyepiece is fixed on both tubes, including its outermost corners.
+    inkRect(ctx, 26, -5, 8, 9, gilt, ink, 1.2, 2);
     if (isVariant) {
       inkRect(ctx, -28, -9, 54, 16, '#2b619e', ink, 1.4, 3);
       inkRect(ctx, -31, -11, 10, 20, '#d6e3f0', ink, 1.3, 2);
-      inkRect(ctx, 26, -6, 9, 10, '#f0c75e', ink, 1.2, 2);
+      inkRect(ctx, 24, -5, 4, 9, '#c6d6eb', ink, 1.1, 1);
       inkRect(ctx, -6, -9.5, 5, 17, '#e2edf7', ink, 1);
       inkRect(ctx, 10, -9.5, 5, 17, '#e2edf7', ink, 1);
     } else {
       inkRect(ctx, -28, -8, 54, 15, '#e0b052', ink, 1.4, 3);
       inkRect(ctx, -31, -10, 9, 19, '#f5d27a', ink, 1.3, 2);
-      inkRect(ctx, 26, -5, 9, 9, '#b58333', ink, 1.2, 2);
+      inkRect(ctx, 24, -5, 4, 9, '#b58333', ink, 1.1, 1);
       inkRect(ctx, -12, -18, 25, 6, '#f5d27a', ink, 1.2, 2);
       inkRect(ctx, -6, -12, 3, 5, '#8c6020', ink, 1);
       inkRect(ctx, 8, -12, 3, 5, '#8c6020', ink, 1);
@@ -230,6 +304,18 @@ export const CH04_STARLIGHT_OBSERVATORY = {
     // 5. Heavy Oak Cartographer's Desk & DIFF #7: Planetary Orrery at (168, 330)
     drawWoodPlank(ctx, 0, 362, PLATE_W, 22, '#7d4d2e', '#52301b', 420, ink);
     vGrad(ctx, 0, 384, PLATE_W, 194, [[0, '#5e3820'], [0.45, '#4c2c18'], [1, '#361e10']]);
+    for (let i = 0; i < 206; i++) {
+      const x = rng() * 600, y = 385 + rng() * 180;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 10 + rng() * 98, 1 + rng() * 3, .012, .2, Math.PI * 1.76);
+      ctx.strokeStyle = i % 3 ? '#180c192e' : '#ffc08a23';
+      ctx.lineWidth = .8;
+      ctx.stroke();
+    }
+    wash(ctx, 90, 456, 177, 139, '#ff8b1d86');
+    wash(ctx, 94, 489, 85, 17, '#ffcb5f91');
+    wash(ctx, 290, 460, 226, 121, '#210f25bc');
+    wash(ctx, 502, 490, 53, 13, '#170d22b3');
     inkRect(ctx, 376, 352, 76, 13, '#efe0be', ink, 1.2, 5);
     inkRect(ctx, 384, 340, 68, 12, '#e8d5ad', ink, 1.2, 5);
     inkRect(ctx, 414, 340, 8, 25, '#a83238', ink, 1);
@@ -276,9 +362,29 @@ export const CH04_STARLIGHT_OBSERVATORY = {
     ctx.strokeStyle = '#6b4d32';
     ctx.lineWidth = 1.2;
     ctx.strokeRect(178, 392, 254, 138);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(179, 393, 252, 136);
+    ctx.clip();
+    ctx.strokeStyle = '#7e481638';
+    ctx.lineWidth = .8;
+    for (let i = 0; i < 24; i++) {
+      const a = i * Math.PI / 12;
+      ctx.beginPath();
+      ctx.moveTo(312, 420);
+      ctx.lineTo(312 + Math.cos(a) * 180, 420 + Math.sin(a) * 180);
+      ctx.stroke();
+    }
+    for (let r = 40; r < 160; r += 24) inkCircle(ctx, 312, 420, r, null, '#73402330', .8);
+    ctx.restore();
     for (const [ix, iy, rx, ry, rot] of [[216, 440, 24, 14, 0.3], [234, 502, 28, 13, -0.2], [394, 490, 25, 15, 0.2]]) {
       ctx.beginPath();
-      ctx.ellipse(ix, iy, rx, ry, rot, 0, Math.PI * 2);
+      for (let i = 0; i < 34; i++) {
+        const a = i * Math.PI / 17, scale = .78 + rng() * .38;
+        const x = rx * Math.cos(a) * scale, y = ry * Math.sin(a) * scale;
+        ctx.lineTo(ix + x * Math.cos(rot) - y * Math.sin(rot), iy + x * Math.sin(rot) + y * Math.cos(rot));
+      }
+      ctx.closePath();
       ctx.fillStyle = '#9db58d';
       ctx.fill();
       ctx.strokeStyle = '#5c4630';
@@ -317,27 +423,39 @@ export const CH04_STARLIGHT_OBSERVATORY = {
     inkCircle(ctx, 536, 540, 14.5, '#d9ab4c', ink, 1.5);
     inkCircle(ctx, 536, 540, 10.5, '#fcf1d6', ink, 1);
 
+    wash(ctx, 94, 443, 96, 86, '#ff94385a');
+    wash(ctx, 70, 448, 40, 55, '#ffde667e');
+    wash(ctx, 110, 448, 40, 55, '#ffde667e');
     // DIFF #9: Brass Candelabra at (90, 462)
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(90, 462, 33, 0, Math.PI * 2);
-    ctx.clip();
-    inkRect(ctx, 74, 488, 32, 6, '#c4923e', ink, 1.2, 2);
-    inkRect(ctx, 87, 474, 6, 15, '#d9ab50', ink, 1.1);
-    ctx.strokeStyle = '#d9ab50';
-    ctx.lineWidth = 3;
+    wash(ctx, 90, 492, 34, 7, '#38151dc2');
+    const brass = ctx.createLinearGradient(70, 0, 110, 0);
+    for (const [t, c] of [[0, '#ab5715'], [.3, '#fff1a0'], [.62, '#ac5716'], [1, '#ffe681']]) brass.addColorStop(t, c);
+    inkRect(ctx, 75, 486, 30, 6, brass, ink, 1.2, 2);
+    inkRect(ctx, 87, 474, 6, 13, brass, ink, 1.1);
+    ctx.strokeStyle = '#542914';
+    ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(70, 470);
     ctx.quadraticCurveTo(70, 480, 90, 478);
     ctx.quadraticCurveTo(110, 480, 110, 470);
     ctx.stroke();
+    ctx.strokeStyle = brass;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(90, 462, 33, 0, Math.PI * 2);
+    ctx.clip();
     for (const c of [{ cx: 70, top: 452, h: 19, lit: true }, { cx: 90, top: 444, h: 30, lit: !isVariant }, { cx: 110, top: 454, h: 17, lit: true }]) {
       inkRect(ctx, c.cx - 4.5, c.top, 9, c.h, isVariant ? '#d4e2f0' : '#f7edd5', ink, 1.1, 1.5);
       if (c.lit) {
         drawWarmGlow(ctx, c.cx, c.top - 7, 13, 'rgba(255,224,128,0.65)', 'rgba(255,160,56,0.14)');
         ctx.beginPath();
         ctx.ellipse(c.cx, c.top - 6, 3.3, 6.2, 0, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffbc42';
+        ctx.fillStyle = '#ff971d';
+        ctx.strokeStyle = '#cf5917';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
         ctx.fill();
         ctx.beginPath();
         ctx.ellipse(c.cx, c.top - 5, 1.6, 3.4, 0, 0, Math.PI * 2);

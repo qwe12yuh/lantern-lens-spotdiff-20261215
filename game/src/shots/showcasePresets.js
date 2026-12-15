@@ -18,6 +18,7 @@ export function applyShowcasePreset(engine, shotName) {
     markById('tabby-cat', 'left');
     markById('framed-moth', 'right');
     for (const meta of state.foundMeta.values()) meta.animAge = 1.2;
+    state.sparkles = []; // Settled pins, past the brief discovery burst.
     state.callouts = [
       {
         x: 300,

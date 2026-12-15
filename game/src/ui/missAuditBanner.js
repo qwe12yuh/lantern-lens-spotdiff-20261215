@@ -4,6 +4,7 @@ export function createMissAuditBanner(engine) {
   const banner = document.getElementById('miss-audit-banner');
   const titleEl = document.getElementById('miss-audit-title');
   const adviceEl = document.getElementById('miss-audit-advice');
+  const rose = banner?.querySelector('.miss-audit-bearing svg');
   const bearingEl = document.getElementById('miss-audit-bearing');
 
   function update() {
@@ -15,7 +16,8 @@ export function createMissAuditBanner(engine) {
 
     titleEl.textContent = audit.headline;
     adviceEl.textContent = audit.advice;
-    bearingEl.textContent = `🧭 ${audit.bearingCardinal}`;
+    if (rose) rose.style.transform = `rotate(${audit.bearingAngle + Math.PI / 2}rad)`;
+    bearingEl.textContent = audit.bearingCardinal;
   }
 
   return { update };

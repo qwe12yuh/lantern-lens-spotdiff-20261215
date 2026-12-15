@@ -27,8 +27,27 @@ export function drawWoodPlank(ctx, x, y, w, h, cTop, cBot, seed = 1, ink = PALET
     }
     ctx.stroke();
   }
-  ctx.fillStyle = 'rgba(255,232,188,0.18)';
-  ctx.fillRect(x, y, w, Math.min(2.2, h * 0.22));
+  // Turn the tooling with the board so the grain runs along the long edge.
+  ctx.translate(x, y);
+  if (!horiz) ctx.transform(0, 1, 1, 0, 0, 0);
+  const length = Math.max(w, h);
+  const depth = Math.min(w, h);
+  for (let i = 0; i < length * depth / 170; i++) {
+    const px = rng() * length, py = rng() * depth;
+    ctx.beginPath();
+    ctx.ellipse(px, py, 7 + rng() * 38, rng() * 1.9, rng() * .04 - .02, 0, Math.PI * 2);
+    ctx.strokeStyle = i % 3 ? '#2b0a083d' : '#ffb46942';
+    ctx.lineWidth = .6;
+    ctx.stroke();
+  }
+  const bevel = ctx.createLinearGradient(0, 0, 0, depth);
+  bevel.addColorStop(0, '#ffcd79a1');
+  bevel.addColorStop(.18, '#ffc78842');
+  bevel.addColorStop(.24, '#49230b28');
+  bevel.addColorStop(.68, '#3211080a');
+  bevel.addColorStop(1, '#150818ac');
+  ctx.fillStyle = bevel;
+  ctx.fillRect(0, 0, length, depth);
   ctx.restore();
   if (ink) {
     ctx.strokeStyle = ink;
@@ -144,6 +163,15 @@ export function drawWaterSurface(ctx, x, y, w, h, cTop, cBot, ripple = 'rgba(232
   const rng = createRng(seed);
   ctx.save();
   vGrad(ctx, x, y, w, h, [[0, cTop], [0.58, cBot], [1, '#0d3646']]);
+  // Broken vertical trails of reflected sky interrupted by the horizontal ripples.
+  for (let i = 0; i < 130; i++) {
+    const px = x + w * (.15 + (i % 4) * .23 + (rng() - .5) * .13);
+    const py = y + rng() * h;
+    ctx.fillStyle = i % 5 ? '#bfffff23' : '#fffac18c';
+    ctx.beginPath();
+    ctx.ellipse(px, py, 2 + rng() * 16, .5 + rng() * 1.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.strokeStyle = ripple;
   ctx.lineCap = 'round';
   for (let i = 0; i < 34; i++) {
@@ -194,12 +222,28 @@ export function drawCheckeredFloor(ctx, x, y, w, h, baseStops, tileRgba, cols = 
     const s0 = 1 + (r / rows) * 0.44;
     const s1 = 1 + ((r + 1) / rows) * 0.44;
     for (let c = -3; c <= cols + 2; c++) {
-      if ((r + c) % 2 !== 0) continue;
       const x0a = x + w * 0.5 + (c * cw - w * 0.5) * s0;
       const x0b = x + w * 0.5 + ((c + 1) * cw - w * 0.5) * s0;
       const x1b = x + w * 0.5 + ((c + 1) * cw - w * 0.5) * s1;
       const x1a = x + w * 0.5 + (c * cw - w * 0.5) * s1;
-      inkPoly(ctx, [[x0a, y0], [x0b, y0], [x1b, y1], [x1a, y1]], tileRgba, null, 0);
+      const tile = [[x0a, y0], [x0b, y0], [x1b, y1], [x1a, y1]];
+      inkPoly(ctx, tile, (r + c) % 2 ? '#fff7cf2b' : tileRgba, '#40311f66', 1);
+      ctx.save();
+      ctx.clip();
+      const polish = ctx.createLinearGradient(x0a, y0, x1b, y1);
+      polish.addColorStop(0, '#fffdeb77');
+      polish.addColorStop(.5, '#fff8d614');
+      polish.addColorStop(1, '#32484945');
+      ctx.fillStyle = polish;
+      ctx.fill();
+      ctx.strokeStyle = '#fffbee99';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x1a + 1.5, y1);
+      ctx.lineTo(x0a + 1.5, y0 + 1.5);
+      ctx.lineTo(x0b, y0 + 1.5);
+      ctx.stroke();
+      ctx.restore();
     }
   }
   ctx.strokeStyle = 'rgba(54,44,34,0.22)';

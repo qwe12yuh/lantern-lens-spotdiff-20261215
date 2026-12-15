@@ -1,5 +1,7 @@
 // Guild Forger 02: The Indigo Alchemist (Seraphina Nyx) — Profile, 3-Tell Signature & Illustrated Portrait SVG.
 
+import { engraving } from './portraitEngraving.js';
+
 export const FORGER_INDIGO_ALCHEMIST = Object.freeze({
   id: 'alchemist',
   epithet: 'The Indigo Alchemist',
@@ -10,16 +12,29 @@ export const FORGER_INDIGO_ALCHEMIST = Object.freeze({
   tells: Object.freeze(['counterfeitHue', 'snuffedFlame', 'displacedShadow']),
   modusOperandi: 'Grinds midnight lapis and bismuth glazes by snuffed taper light, shifting pigments and studio shadows.',
   verdictQuote: '“You traced my lapis glaze through the dim wick — a sharp eye indeed for shadow and tint.”',
-  portraitSvg: `<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs><radialGradient id="fg2" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#3c2869"/><stop offset="100%" stop-color="#140d24"/></radialGradient></defs>
-    <rect width="72" height="72" rx="10" fill="url(#fg2)"/>
-    <circle cx="15" cy="17" r="6" fill="#9f7bff" opacity="0.35"/>
-    <path d="M12 68 C15 48, 57 48, 60 68 Z" fill="#2c2459" stroke="#130d24" stroke-width="1.6"/>
-    <path d="M18 38 C16 14, 56 14, 54 38 L58 58 C48 52, 24 52, 14 58 Z" fill="#1e183b" stroke="#100a1f" stroke-width="1.5"/>
-    <ellipse cx="36" cy="35" rx="13" ry="15" fill="#f2d2b8" stroke="#221730" stroke-width="1.5"/>
-    <circle cx="31" cy="35" r="2.5" fill="#462b78"/>
-    <circle cx="41" cy="35" r="2.5" fill="#462b78"/>
-    <path d="M32 43 Q36 45.5 40 43" fill="none" stroke="#8f3b5c" stroke-width="1.8" stroke-linecap="round"/>
-    <polygon points="36,11 40,20 36,24 32,20" fill="#63f0d0" stroke="#1a122e" stroke-width="1.1"/>
-  </svg>`,
+  portraitSvg: engraving('alchemist', '#9775ff', '#341b68', `
+    <path fill="url(#@cloth)" d="M-4 102L5 79Q19 66 16 49Q15 12 51 4Q77 8 84 40L82 64 101 85V105Z"/>
+    <path fill="#100e22" stroke="#daa85a" d="M13 83Q25 68 23 48Q24 27 52 13Q83 34 75 59L87 88 52 97Z"/>
+    <path fill="url(#@skin)" d="M37 30L33 49 39 62 48 71 57 70 68 55 69 31Z"/>
+    <path fill="#311939" opacity=".76" stroke="none" d="M31 51L31 33 49 19 70 32 69 54 54 45 49 51 39 47Z"/>
+    <path fill="#faad7d" stroke="#793b4b" d="M53 46L49 55 54 56"/>
+    <path d="M46 60L52 59 58 60 53 64Z" fill="#a12350" stroke-width="1"/>
+    <path d="M54 46Q60 42 68 43Q63 51 55 47Z" fill="#e8ffed"/>
+    <path d="M60 45V47M55 42Q62 37 66 40" fill="none"/>
+    <path d="M27 49Q24 31 52 13Q77 29 73 47L54 30 49 35 50 30Z" fill="#201738"/>
+    <path fill="none" stroke="#c5aaff" d="M10 77Q25 59 19 44Q19 18 48 8M27 38Q32 27 51 17M77 36L82 51"/>
+    <path stroke="url(#@gold)" fill="none" d="M34 44L22 37M34 52Q29 74 43 83"/>
+    <circle cx="41" cy="46" r="10" fill="#123847" stroke="url(#@gold)" stroke-width="3"/>
+    <circle cx="41" cy="46" r="7" fill="#19e5c7" stroke="#76ffe9"/>
+    <path fill="#fff" stroke="none" d="M41 33L43 44 55 46 43 48 41 57 39 48 23 46 39 44Z"/>
+    <path fill="url(#@cloth)" d="M2 98L13 64 51 83 84 59 100 96 87 106H14Z"/>
+    <path fill="none" stroke="url(#@gold)" d="M12 67Q36 75 51 87Q73 76 84 61M17 72L48 90 80 70"/>
+    <path d="M51 76L61 86 51 97 41 86Z" fill="url(#@gold)"/>
+    <path d="M51 81L55 86 51 92 47 86Z" fill="#27edc9"/>
+    <g transform="translate(78 83) rotate(16)">
+      <path d="M-4-13H4V-4L9 7Q8 12 0 12T-9 7L-4-4Z" fill="#164056" stroke="#aefff6"/>
+      <path fill="#52ffe1" stroke="none" d="M-3 0H3L7 8Q0 12-7 8Z"/>
+      <path stroke="#ffce73" stroke-width="5" d="M-4-13H4"/>
+    </g>
+  `),
 });

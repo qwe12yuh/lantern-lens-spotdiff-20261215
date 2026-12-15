@@ -51,14 +51,14 @@ export function isInsideAlreadyFoundSlip(chapter, foundIds, plateX, plateY) {
 export function emitDiscoverySparkles(sparklesList, plateX, plateY, radius = 32, count = 18) {
   for (let i = 0; i < count; i++) {
     const ang = (i / count) * Math.PI * 2 + (i % 3) * 0.14;
-    const startR = radius * 0.9;
+    const startR = radius + 7 + (i % 3) * 1.5;
     const spd = 28 + (i % 4) * 16;
     sparklesList.push({
       x: plateX + Math.cos(ang) * startR,
       y: plateY + Math.sin(ang) * startR,
       vx: Math.cos(ang) * spd,
       vy: Math.sin(ang) * spd - 8,
-      size: 2.2 + (i % 3) * 1.1,
+      size: 0.65 + (i % 3) * 0.32,
       color: i % 3 === 0 ? '#6ef2b8' : i % 2 === 0 ? '#ffe17a' : '#fff8df',
       age: 0,
       life: 0.78 + (i % 4) * 0.12,

@@ -24,13 +24,32 @@ export function drawFoliageCluster(ctx, cx, cy, rx, ry, colors, seed = 13, ink =
     ctx.arc(p.px, p.py + 3, p.pr * 1.04, 0, Math.PI * 2);
     ctx.fill();
   }
-  for (const p of puffs) inkCircle(ctx, p.px, p.py, p.pr, cMid, ink, 1.1);
-  ctx.fillStyle = cLight;
-  for (const p of puffs) {
-    if (p.py <= cy + ry * 0.24) {
-      ctx.beginPath();
-      ctx.arc(p.px - p.pr * 0.22, p.py - p.pr * 0.24, p.pr * 0.56, 0, Math.PI * 2);
-      ctx.fill();
+  for (const { px, py, pr } of puffs) {
+    const lit = py <= cy + ry * .24;
+    const crown = ctx.createRadialGradient(px - pr * .25, py - pr * .52, 0, px, py, pr);
+    crown.addColorStop(0, lit ? cLight : cMid);
+    crown.addColorStop(.54, cMid);
+    crown.addColorStop(1, cShadow);
+    inkCircle(ctx, px, py, pr, crown, ink, .86);
+    // Tapered paired leaves follow the lit edge of each crown.
+    const pairs = pr > 12 ? 9 : 3;
+    for (let i = 0; i < pairs; i++) {
+      const a = rng() * 5.4 - 4.3;
+      const d = (.12 + rng() * .56) * pr;
+      const size = pr * (.16 + rng() * .16);
+      ctx.save();
+      ctx.translate(px + Math.cos(a) * d, py + Math.sin(a) * d);
+      ctx.rotate(a);
+      ctx.scale(size, size);
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(.2, side * .9, 1.28, side * .65);
+        ctx.quadraticCurveTo(.86, side * .04, 0, 0);
+        ctx.fillStyle = side === 1 ? '#102e2a62' : lit && i % 3 === 0 ? '#edff939e' : cLight;
+        ctx.fill();
+      }
+      ctx.restore();
     }
   }
   ctx.restore();

@@ -3,68 +3,83 @@
 
 import { PALETTE } from '../config.js';
 
-export function drawNumberedFoundMarker(ctx, panel, diff, meta, elapsed) {
+// Keep the whole enamel cabochon outside the hit circle, even at a plate edge.
+function pinBearing(diff, panel, neighbors) {
+  let best = -Math.PI / 4;
+  let clearance = -Infinity;
+  for (const angle of [-0.78, -2.36, 0.78, 2.36, -1.57, 0, Math.PI, 1.57]) {
+    const x = diff.x + Math.cos(angle) * (diff.r + 11);
+    const y = diff.y + Math.sin(angle) * (diff.r + 11);
+    let gap = Math.min(x, y, panel.w - x, panel.h - y);
+    for (const other of neighbors) {
+      if (other !== diff) gap = Math.min(gap, Math.hypot(other.x - x, other.y - y) - other.r - 11);
+    }
+    if (gap >= 12) return angle;
+    if (gap > clearance) { best = angle; clearance = gap; }
+  }
+  return best;
+}
+
+export function drawNumberedFoundMarker(ctx, panel, diff, meta, elapsed, neighbors = []) {
   const cx = panel.x + diff.x;
   const cy = panel.y + diff.y;
-  const t = Math.min(1, meta.animAge / 0.36);
-  const easeOutBack = 1 + 1.45 * Math.pow(t - 1, 3) + 0.75 * Math.pow(t - 1, 2);
-  const r = (diff.r + 3) * (0.86 + 0.14 * easeOutBack);
-  const sweep = Math.min(1, meta.animAge / 0.28) * Math.PI * 2;
+  const t = Math.min(1, meta.animAge / 0.32);
+  const r = diff.r + 3 + 4 * (1 - t) ** 2;
+  const sweep = (1 - (1 - t) ** 3) * Math.PI * 2;
   const breathe = 0.5 + 0.5 * Math.sin(elapsed * 2.8 + diff.x * 0.05);
-
   ctx.save();
-  const halo = ctx.createRadialGradient(cx, cy, r * 0.65, cx, cy, r + 13);
-  halo.addColorStop(0, 'rgba(255,218,108,0)');
-  halo.addColorStop(0.65, `rgba(255,218,108,${(0.24 + breathe * 0.12).toFixed(3)})`);
-  halo.addColorStop(1, 'rgba(76,227,158,0)');
+  ctx.translate(cx, cy);
+  const halo = ctx.createRadialGradient(0, 0, r - 2, 0, 0, r + 9);
+  halo.addColorStop(0, '#ffd86c00');
+  halo.addColorStop(0.26, `rgba(255,218,108,${(0.23 + breathe * 0.13) * t})`);
+  halo.addColorStop(1, '#4ce39e00');
   ctx.fillStyle = halo;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r + 13, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillRect(-r - 9, -r - 9, 2 * r + 18, 2 * r + 18);
 
-  // Dark ink contrast rim so luminous ring pops vividly on both light & dark scenes
+  const metal = ctx.createLinearGradient(-r, -r, r, r);
+  metal.addColorStop(0, '#fff9bd');
+  metal.addColorStop(0.4, PALETTE.markerGold);
+  metal.addColorStop(0.64, '#ffef9a');
+  metal.addColorStop(0.75, '#7dffd5');
+  metal.addColorStop(1, PALETTE.markerEmerald);
   ctx.beginPath();
-  ctx.arc(cx, cy, r, -Math.PI * 0.5, -Math.PI * 0.5 + sweep);
-  ctx.strokeStyle = 'rgba(18,10,6,0.9)';
-  ctx.lineWidth = 7;
+  ctx.arc(0, 0, r, -Math.PI / 2, sweep - Math.PI / 2);
   ctx.lineCap = 'round';
+  ctx.strokeStyle = '#17140ef0';
+  ctx.lineWidth = 3.8;
+  ctx.stroke();
+  ctx.strokeStyle = metal;
+  ctx.lineWidth = 1.95;
   ctx.stroke();
 
-  // Luminous gilded-gold to emerald-mint primary ring
-  const rg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-  rg.addColorStop(0, '#fff7c4');
-  rg.addColorStop(0.5, PALETTE.markerGold);
-  rg.addColorStop(1, PALETTE.markerEmerald);
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, -Math.PI * 0.5, -Math.PI * 0.5 + sweep);
-  ctx.strokeStyle = rg;
-  ctx.lineWidth = 3.7;
-  ctx.stroke();
-
-  // Delicate inner double filigree arc
-  ctx.beginPath();
-  ctx.arc(cx, cy, r - 4.8, -Math.PI * 0.35, -Math.PI * 0.35 + sweep * 0.92);
-  ctx.strokeStyle = 'rgba(255,249,218,0.68)';
-  ctx.lineWidth = 1.25;
-  ctx.stroke();
-
-  // Crisp numbered forensic evidence pin on upper-right rim (tinted with Tell family color!)
   if (t >= 0.8 && meta.order) {
-    const bx = cx + Math.cos(-0.68) * r;
-    const by = cy + Math.sin(-0.68) * r;
+    for (let i = 0; i < 4; i++) {
+      ctx.rotate(Math.PI / 2);
+      ctx.fillStyle = '#20190e';
+      ctx.fillRect(r - 2, -1.7, 7, 3.4);
+      ctx.fillStyle = '#fff2ac';
+      ctx.fillRect(r - 1, -0.85, 5, 1.7);
+    }
+    const angle = pinBearing(diff, panel, neighbors);
+    ctx.translate(Math.cos(angle) * (diff.r + 11), Math.sin(angle) * (diff.r + 11));
+    const brass = ctx.createLinearGradient(-5, -9, 6, 9);
+    for (const [off, c] of [[0,'#fffbc4'],[0.45,'#e8ae41'],[0.7,'#966027'],[1,'#ffe28a']]) brass.addColorStop(off, c);
     ctx.beginPath();
-    ctx.arc(bx, by, 10, 0, Math.PI * 2);
-    ctx.fillStyle = '#24150c';
+    ctx.arc(0, 0, 10.1, 0, Math.PI * 2);
+    ctx.fillStyle = brass;
     ctx.fill();
-    ctx.strokeStyle = meta.tellColor || '#ffe17a';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#24150c';
+    ctx.lineWidth = 1.35;
     ctx.stroke();
-
-    ctx.fillStyle = '#fff5cf';
-    ctx.font = '800 10.5px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.fillStyle = '#0a3028';
+    ctx.fill();
+    ctx.fillStyle = '#fff7cb';
+    ctx.font = '900 10px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(meta.order), bx, by + 0.5);
+    ctx.fillText(String(meta.order), 0, 0.5);
   }
   ctx.restore();
 }
@@ -106,12 +121,9 @@ export function drawSootPuffsOnPanel(ctx, leftPanel, rightPanel, sootPuffs) {
   ctx.restore();
 }
 
-export function drawDiscoveryCallout(ctx, panel, callout) {
+export function drawDiscoveryCallout(ctx, panels, callout, diffs) {
   const t = callout.age / callout.life;
   const alpha = t < 0.12 ? t / 0.12 : t > 0.78 ? Math.max(0, (1 - t) / 0.22) : 1;
-  const floatY = -Math.min(18, callout.age * 16);
-  const rawX = panel.x + callout.x;
-  const rawY = panel.y + callout.y - 48 + floatY;
   ctx.save();
   ctx.font = '700 11.5px Georgia, serif';
   const measuredTitle = ctx.measureText(callout.title).width;
@@ -119,8 +131,14 @@ export function drawDiscoveryCallout(ctx, panel, callout) {
   const measuredSub = ctx.measureText(callout.sub).width;
   const pillW = Math.max(188, Math.min(352, Math.max(measuredTitle, measuredSub) + 34));
   const pillH = 40;
-  const cx = Math.max(panel.x + pillW * 0.5 + 10, Math.min(panel.x + panel.w - pillW * 0.5 - 10, rawX));
-  const cy = Math.max(panel.y + 30, Math.min(panel.y + panel.h - 30, rawY));
+  // Test the lower gutter first, moving up only if a slip would intersect the toast.
+  const [cx, cy] = [554, 510, 452, 398, 340, 285, 230, 175].flatMap(y =>
+    [640, 568, 712, 504, 776].map(x => [x, y])
+  ).find(([x, y]) => panels.every(panel => diffs.every(d => {
+    const dx = Math.max(0, Math.abs(panel.x + d.x - x) - pillW / 2);
+    const dy = Math.max(0, Math.abs(panel.y + d.y - y) - pillH / 2);
+    return Math.hypot(dx, dy) > d.r + 12;
+  }))) || [640, 554];
 
   ctx.globalAlpha = alpha;
   ctx.shadowColor = 'rgba(0,0,0,0.6)';
@@ -145,7 +163,7 @@ export function drawDiscoveryCallout(ctx, panel, callout) {
   ctx.fillText(callout.sub, cx, cy - 7.5);
   ctx.fillStyle = '#fff5dc';
   ctx.font = '700 11.5px Georgia, serif';
-  ctx.fillText(callout.title, cx, cy + 8);
+  ctx.fillText(callout.title, cx, cy + 8, pillW - 24);
   ctx.restore();
 }
 
@@ -198,7 +216,7 @@ export function drawMissRippleWithCompass(ctx, panel, miss) {
   }
 
   // Penalty pill with cardinal direction
-  const badgeText = miss.bearingCardinal ? `${miss.penalty} · 🧭 ${miss.bearingCardinal}` : miss.penalty;
+  const badgeText = miss.bearingCardinal ? `${miss.penalty} ·    ${miss.bearingCardinal}` : miss.penalty;
   ctx.font = '800 11px ui-monospace, Menlo, monospace';
   const pillW = Math.max(58, ctx.measureText(badgeText).width + 18);
   const bx = Math.max(panel.x + pillW * 0.5 + 8, Math.min(panel.x + panel.w - pillW * 0.5 - 8, cx));
@@ -216,5 +234,26 @@ export function drawMissRippleWithCompass(ctx, panel, miss) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(badgeText, bx, by + 0.5);
+  if (miss.bearingCardinal) {
+    const offset = ctx.measureText(badgeText).width / 2 - ctx.measureText(miss.bearingCardinal).width - 10;
+    ctx.translate(bx + offset, by);
+    ctx.beginPath();
+    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#332115';
+    ctx.fill();
+    ctx.strokeStyle = '#fabf59';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.rotate(miss.bearingAngle || 0);
+    for (const color of ['#fff2aa', '#cd923b', '#ff7460', '#cd923b']) {
+      ctx.beginPath();
+      ctx.moveTo(8, 0);
+      ctx.lineTo(0, -2);
+      ctx.lineTo(0, 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.rotate(Math.PI / 2);
+    }
+  }
   ctx.restore();
 }

@@ -30,6 +30,17 @@ export function drawBookRow(ctx, x, y, shelfH, books, ink = PALETTE.inkWarm) {
     ctx.fillRect(cx + 1.5, by + 6, bw - 3, 2.2);
     ctx.fillRect(cx + 1.5, by + bh - 9, bw - 3, 2.2);
     if (b.midBand !== false) ctx.fillRect(cx + 2.5, by + bh * 0.45, bw - 5, 1.8);
+    if (bh > 32 && bw > 9) {
+      const stamp = cx + bw * .5;
+      ctx.fillStyle = '#ffe6919e';
+      ctx.fillRect(cx + 2, by + 10, bw - 4, .9);
+      ctx.fillRect(cx + 2, by + bh - 12, bw - 4, .9);
+      drawStar(ctx, stamp, by + bh * .64, 4, Math.min(3.8, bw * .23), 1.4, '#ffda82bc', null);
+      ctx.fillStyle = '#fff2c23d';
+      ctx.fillRect(cx + 2, by + 2, 1.2, bh - 4);
+      ctx.fillStyle = '#220b235c';
+      ctx.fillRect(cx + bw - 3, by + 1, 2, bh - 2);
+    }
     if (b.ribbon) {
       inkPoly(
         ctx,

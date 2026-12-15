@@ -70,8 +70,8 @@ body {
 .brand-atlas-btn {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px 9px;
+  gap: 5px;
+  padding: 4px 6px;
   background: linear-gradient(180deg, #3c2516 0%, #24150d 100%);
   border: 1.4px solid var(--brass-mid);
   border-radius: 8px;
@@ -83,6 +83,13 @@ body {
 .brand-atlas-btn:hover {
   filter: brightness(1.14);
 }
+
+.brand-flame, .wick-icon, .tool-btn.icon {
+  display: grid;
+  place-items: center;
+}
+
+#btn-mute[aria-pressed="true"] .sound-on, #btn-mute[aria-pressed="false"] .sound-off { display: none; }
 
 .brand-flame {
   font-size: 16px;
@@ -105,7 +112,8 @@ body {
 }
 
 .brand-sub {
-  font-size: 9px;
+  white-space: nowrap;
+  font-size: 8.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #d9c091;
@@ -123,10 +131,9 @@ body {
   font-size: 12.5px;
   font-weight: 700;
   color: #fff3d6;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 224px;
+  line-height: 1.1;
+  text-wrap: balance;
+  letter-spacing: -0.015em;
 }
 
 .mode-badge {
@@ -140,10 +147,12 @@ body {
   border-radius: 4px;
 }
 
+.hud-center, .hud-actions { flex: none; white-space: nowrap; }
+
 .hud-center {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
 }
 
 .found-block {
@@ -162,7 +171,7 @@ body {
 
 .wick-pips {
   display: flex;
-  gap: 3.5px;
+  gap: 2.5px;
 }
 
 .wick-pip {
@@ -205,7 +214,7 @@ body {
 }
 
 .timer-track {
-  width: 72px;
+  width: 56px;
   height: 7px;
   background: #2a1b12;
   border-radius: 4px;
@@ -216,7 +225,7 @@ body {
   height: 100%;
   width: 100%;
   background: linear-gradient(90deg, #d99130, #ffe078);
-  transition: width 0.2s linear;
+  transition: width 0.1s linear;
 }
 
 .timer-wrap.warn .timer-fill {
@@ -295,7 +304,7 @@ body {
 
 .tool-btn {
   height: 30px;
-  padding: 0 8px;
+  padding: 0 6px;
   background: linear-gradient(180deg, #3b2618 0%, #24160d 100%);
   border: 1.2px solid rgba(212, 163, 72, 0.65);
   border-radius: 7px;
@@ -328,7 +337,7 @@ body {
 
 .tool-btn.lens {
   border-left: 1px solid rgba(212, 163, 72, 0.45);
-  padding: 0 7px;
+  padding: 0 5px;
   font-size: 9.5px;
 }
 
@@ -354,8 +363,10 @@ body {
   height: 602px;
   flex: 0 0 602px;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
+
+.stage-wrap:has(.miss-audit-banner:not(.hidden)) + .dossier-bar .evidence-log-wrap { visibility: hidden; }
 
 #stage-canvas {
   width: 1280px;
@@ -367,13 +378,14 @@ body {
 /* Floating Prescriptive Miss-Audit Toast */
 .miss-audit-banner {
   position: absolute;
-  left: 50%;
-  bottom: 42px;
-  transform: translateX(-50%);
+  right: 12px;
+  top: 607px;
+  width: 510px;
+  height: 54px;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 14px;
+  padding: 4px 10px;
   background: rgba(34, 12, 12, 0.95);
   border: 1.6px solid #ff7a6e;
   border-radius: 10px;
@@ -388,6 +400,9 @@ body {
 }
 
 .miss-audit-bearing {
+  display: flex;
+  gap: 5px;
+  align-items: center;
   padding: 4px 8px;
   border-radius: 6px;
   background: linear-gradient(180deg, #f2c45a, #b87e22);
@@ -469,8 +484,19 @@ body {
 }
 
 .suspect-chip.eliminated {
-  opacity: 0.4;
-  filter: grayscale(0.7);
+  opacity: 0.68;
+  filter: saturate(0.55);
+}
+
+.accuse-tag {
+  font: 900 9px/13px -apple-system, sans-serif;
+  color: #fff4b0;
+  background: linear-gradient(#14795b,#064431);
+  border: 1px solid #facc6b;
+  border-radius: 4px;
+  padding: 0 4px;
+  margin-top: 2px;
+  box-shadow: 0 0 7px #53efa53d;
 }
 
 .suspect-chip.eliminated .suspect-name {
@@ -478,8 +504,8 @@ body {
 }
 
 .suspect-avatar {
-  width: 30px;
-  height: 30px;
+  width: 41px;
+  height: 41px;
   border-radius: 5px;
   overflow: hidden;
   display: block;
@@ -555,8 +581,9 @@ body {
   border-radius: 6px;
   font-size: 10.5px;
   color: #fff2d6;
-  max-width: 305px;
-  overflow: hidden;
+  min-height: 32px;
+  flex: 1 1 0;
+  line-height: 1.13;
 }
 
 .log-num {
@@ -572,9 +599,8 @@ body {
 }
 
 .log-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  text-wrap: pretty;
 }
 
 .shortcut-hint {
@@ -602,7 +628,7 @@ body {
 }
 
 .atlas-card {
-  width: 1190px;
+  width: 1220px;
   max-height: 664px;
   background: linear-gradient(180deg, #271911 0%, #170e09 100%);
   border: 2px solid var(--brass-mid);
@@ -678,8 +704,8 @@ body {
 }
 
 .verdict-portrait {
-  width: 66px;
-  height: 66px;
+  width: 94px;
+  height: 94px;
   border-radius: 9px;
   overflow: hidden;
   border: 1.6px solid var(--brass-bright);
@@ -1052,13 +1078,17 @@ body {
 }
 
 .forger-card.cleared {
-  opacity: 0.52;
+  background: #19120f;
+}
+
+.forger-card.cleared .forger-meta {
+  opacity: .8;
 }
 
 .forger-portrait {
   width: 100%;
   aspect-ratio: 1 / 1;
-  max-height: 76px;
+  max-height: 121px;
   border-radius: 6px;
   overflow: hidden;
   position: relative;
@@ -1071,17 +1101,24 @@ body {
   display: block;
 }
 
+.forger-meta { width: 100%; }
+
+.forger-card.unmasked {
+  box-shadow: 0 0 13px #4ceab044, inset 0 0 0 2px #205440;
+}
+
 .forger-wax-stamp {
   position: absolute;
   left: 50%;
-  bottom: 4px;
+  bottom: 6px;
   transform: translateX(-50%) rotate(-5deg);
-  padding: 1px 5px;
-  border-radius: 3px;
-  background: rgba(176, 24, 34, 0.94);
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: linear-gradient(155deg, #f04538, #8b0c1c 66%, #c72f27);
+  box-shadow: 0 2px 5px #140407, inset 0 0 0 2px #760817;
   border: 1px solid #ffd2a6;
   color: #fff6e0;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.08em;
   white-space: nowrap;
@@ -1091,9 +1128,7 @@ body {
   font-size: 10px;
   font-weight: 800;
   color: #fff0cf;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
 }
 
 .forger-tells {
@@ -1150,7 +1185,7 @@ body {
 
 .chapter-tile {
   min-width: 0;
-  padding: 5px 7px;
+  padding: 5px 6px;
   border-radius: 7px;
   background: #21140d;
   border: 1.1px solid rgba(212, 163, 72, 0.36);
@@ -1204,11 +1239,13 @@ body {
 
 .tile-name {
   font-size: 10px;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin: auto 0;
   font-weight: 700;
   color: #fff2d6;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
 }
 
 .tile-foot {
