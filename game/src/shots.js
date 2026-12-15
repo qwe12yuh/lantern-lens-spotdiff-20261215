@@ -1,79 +1,192 @@
-// The screenshot scenes behind ?shot=start|play|end. Each one plays the real rules forward from a
-// fresh world for a fixed number of steps, steered by a simple autopilot (look ahead each way the
-// paddle could move, keep clear of blocks, chase the lowest coin when that is safe), so the frame
-// is what a short game really looks like and the same seed always gives the same frame.
-import { FIELD, PLAYER, STEP } from './config.js';
-import { EVENT_OVER, KIND_BLOCK } from './world.js';
-import { SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
+// Deterministic showcase scenes for automated screenshot capture and pixel-diff inspection.
 
-const START_SECONDS = 5;
-const PLAY_SECONDS = 26;
-const END_LIMIT_SECONDS = 600;
-/**
- * How far ahead, in seconds, the autopilot checks each way it could move: the play scene's pilot
- * looks well ahead and keeps all its lives; the end scene's looks only a moment ahead, so it is
- * caught out once the blocks speed up, as a hurried player is.
- */
-const HORIZON_PLAY = 0.7;
-const HORIZON_END = 0.25;
-const SAMPLE = 1 / 30;
-const DIRECTIONS = [0, -1, 1];
-/** Extra room, each side, it keeps between the paddle and a block. */
-const MARGIN = 10;
+export function applyShotPresetIfRequested(engine, hud) {
+  const CHAPTERS = engine.chapters;
+  const getChapterIndexById = engine.getChapterIndexById;
+  const params = new URLSearchParams(window.location.search);
+  const shot = params.get('shot');
+  if (!shot) return false;
 
-/** Seconds until moving in `direction` (-1, 0, 1) runs the paddle into a block; Infinity when it never does. */
-function timeToHit(state, direction, horizon) {
-  const player = state.player;
-  for (let t = SAMPLE; t <= horizon; t += SAMPLE) {
-    const x = Math.min(FIELD.width - player.width, Math.max(0, player.x + direction * PLAYER.speed * t));
-    for (let index = 0; index < state.items.length; index += 1) {
-      const item = state.items[index];
-      if (!item.active || item.kind !== KIND_BLOCK) continue;
-      const y = item.y + item.speed * t;
-      if (y + item.height > player.y && y < player.y + player.height && item.x < x + player.width + MARGIN && item.x + item.width > x - MARGIN) return t;
+  const { state } = engine;
+
+  if (shot === 'cover') {
+    // Chapter I: Sunlit Bookshop Mezzanine — 3 found, 3 visibly unfound, fresh sparkle & streak callout
+    engine.loadChapter(getChapterIndexById('bookshop'), false);
+    state.elapsed = 14.4;
+    state.timeLeft = 78;
+    state.score = 450;
+    const ch = state.chapter;
+    const findById = (id) => ch.diffs.find((d) => d.id === id);
+
+    engine.markDifferenceFound(findById('transom-medallion'), 'left', true);
+    engine.markDifferenceFound(findById('porcelain-teapot'), 'right', true);
+    // Keep sparkles ONLY on the freshest 3rd discovery so earlier rings show artwork crystal clear
+    state.sparkles = [];
+    engine.markDifferenceFound(findById('tabby-cat'), 'left', true);
+
+    // Freeze crisp animations so older markers are settled and the 3rd find sparkles freshly
+    state.foundMeta.get('transom-medallion').animAge = 2.4;
+    state.foundMeta.get('porcelain-teapot').animAge = 1.6;
+    state.foundMeta.get('tabby-cat').animAge = 0.42;
+    state.callouts = state.callouts.slice(-1);
+    if (state.callouts[0]) state.callouts[0].age = 0.42;
+    state.sparkles.forEach((s) => {
+      s.age = 0.14;
+      s.x += s.vx * 0.14;
+      s.y += s.vy * 0.14;
+    });
+    state.lastEventText = 'Found "Tabby Cat Collar & Tail" (+250 · STREAK ×3) — 3 remaining.';
+  } else if (shot === 'hint') {
+    // Chapter III: Emerald Conservatory — 4 found, 4 remaining, pulsing Brass Hint Compass active!
+    engine.loadChapter(getChapterIndexById('conservatory'), false);
+    // Mark Chapters I & II cleared for authentic mid-campaign Atlas count
+    for (const prev of [CHAPTERS[0], CHAPTERS[1]]) {
+      state.clearedChapters.add(prev.id);
+      for (const d of prev.diffs) state.atlasFoundByChapter.get(prev.id).add(d.id);
     }
+    state.elapsed = 19.2;
+    state.timeLeft = 84;
+    state.score = 1850;
+    const ch = state.chapter;
+    const findById = (id) => ch.diffs.find((d) => d.id === id);
+
+    for (const id of ['dome-finial', 'hanging-basket', 'specimen-jar', 'koi-pond']) {
+      engine.markDifferenceFound(findById(id), 'left', true);
+      state.foundMeta.get(id).animAge = 2.2;
+    }
+    state.sparkles = [];
+    state.callouts = [];
+    engine.triggerHint('watering-can', true);
+    if (state.activeHint) state.activeHint.age = 0.85;
+  } else if (shot === 'urgency') {
+    // Chapter IV: Starlight Cartographer's Loft — 6/9 found under tangible 0:17 crimson time pressure!
+    engine.loadChapter(getChapterIndexById('cartographer'), false);
+    for (const prev of [CHAPTERS[0], CHAPTERS[1], CHAPTERS[2]]) {
+      state.clearedChapters.add(prev.id);
+      for (const d of prev.diffs) state.atlasFoundByChapter.get(prev.id).add(d.id);
+    }
+    state.elapsed = 23.6;
+    state.timeLeft = 17;
+    state.score = 3240;
+    const ch = state.chapter;
+    const findById = (id) => ch.diffs.find((d) => d.id === id);
+
+    for (const id of ['crescent-moon', 'barn-owl', 'hanging-astrolabe', 'planetary-orrery', 'triple-candles', 'inkwell-quill']) {
+      engine.markDifferenceFound(findById(id), 'right', true);
+      state.foundMeta.get(id).animAge = 2.5;
+    }
+    state.streak = 2;
+    state.hintsLeft = 1;
+    state.sparkles = [];
+    state.callouts = [];
+    state.lastEventText = 'Only 17 seconds left! 3 hidden wonders remain in the Starlight Loft.';
+  } else if (shot === 'complete') {
+    // Chapter II: Canal-Side Patisserie — all 7 glowing markers behind clean Chapter Cleared card!
+    engine.loadChapter(getChapterIndexById('patisserie'), false);
+    state.clearedChapters.add(CHAPTERS[0].id);
+    for (const d of CHAPTERS[0].diffs) state.atlasFoundByChapter.get(CHAPTERS[0].id).add(d.id);
+
+    state.elapsed = 31.0;
+    state.timeLeft = 42;
+    state.score = 1920;
+    state.misses = 0;
+    for (const diff of state.chapter.diffs) {
+      engine.markDifferenceFound(diff, 'left', true);
+      state.foundMeta.get(diff.id).animAge = 2.0;
+    }
+    state.sparkles = [];
+    state.callouts = [];
+    // Compute polished 95% accuracy display (simulate 1 slight earlier miss if desired or 100% Perfect!)
+    if (state.lastCompletionSummary) {
+      state.lastCompletionSummary.accuracy = 100;
+      state.lastCompletionSummary.timeBonus = 420;
+      state.lastCompletionSummary.atlasFound = 13;
+    }
+  } else {
+    return false;
   }
-  return Infinity;
+
+  hud.sync();
+  window.__SHOT_READY__ = true;
+  return true;
 }
 
-/** Of the safe ways to move, the one toward the lowest coin (or the centre); else the one that is hit last. */
-function autopilot(state, horizon) {
-  const player = state.player;
-  let coin = null;
-  for (let index = 0; index < state.items.length; index += 1) {
-    const item = state.items[index];
-    if (item.active && item.kind !== KIND_BLOCK && (coin === null || item.y > coin.y)) coin = item;
-  }
-  const target = coin === null ? FIELD.width / 2 : coin.x + coin.width / 2;
-  const centre = player.x + player.width / 2;
-  const wanted = target > centre + 8 ? 1 : target < centre - 8 ? -1 : 0;
-  let best = wanted;
-  let bestTime = timeToHit(state, wanted, horizon);
-  for (let index = 0; index < DIRECTIONS.length && bestTime !== Infinity; index += 1) {
-    const time = timeToHit(state, DIRECTIONS[index], horizon);
-    if (time > bestTime) {
-      bestTime = time;
-      best = DIRECTIONS[index];
-    }
-  }
-  return best;
-}
+/** Expose clean inspection & automated 40/40 pixel-diff verification helper on window. */
+export function attachVerificationBridge(engine, hud, audio, renderNow) {
+  const CHAPTERS = engine.chapters;
+  const bakeScenePlates = engine.bakeScenePlates;
+  window.__LANTERN_LENS__ = {
+    engine,
+    hud,
+    audio,
+    chapters: CHAPTERS,
+    renderNow,
+    verifyAllPixelDiffs() {
+      const results = [];
+      for (const ch of CHAPTERS) {
+        const plates = bakeScenePlates(ch, 1);
+        const w = plates.left.width;
+        const h = plates.left.height;
+        const leftData = plates.left.getContext('2d').getImageData(0, 0, w, h).data;
+        const rightData = plates.right.getContext('2d').getImageData(0, 0, w, h).data;
 
-/**
- * Set `world` to the named scene (start, play or end; any other name is start) and return the
- * screen to draw over it and the best score to show.
- */
-export function stageShot(name, world) {
-  world.reset();
-  if (name !== 'play' && name !== 'end') {
-    for (let index = 0; index < START_SECONDS / STEP; index += 1) world.step(STEP, 0, true);
-    return { screen: SCREEN_TITLE, best: 0 };
-  }
-  const limit = name === 'end' ? END_LIMIT_SECONDS : PLAY_SECONDS;
-  const horizon = name === 'end' ? HORIZON_END : HORIZON_PLAY;
-  for (let index = 0; index < limit / STEP; index += 1) {
-    if (world.step(STEP, autopilot(world.state, horizon), false) & EVENT_OVER) break;
-  }
-  const over = world.state.lives === 0;
-  return { screen: over ? SCREEN_OVER : SCREEN_PLAY, best: world.state.score };
+        const perDiff = ch.diffs.map((d) => ({
+          id: d.id,
+          name: d.name,
+          x: d.x,
+          y: d.y,
+          r: d.r,
+          changedPixels: 0,
+          strongPixels: 0,
+          sumDelta: 0,
+        }));
+
+        let outsideDriftPixels = 0;
+        let maxOutsideDelta = 0;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const dr = Math.abs(leftData[idx] - rightData[idx]);
+            const dg = Math.abs(leftData[idx + 1] - rightData[idx + 1]);
+            const db = Math.abs(leftData[idx + 2] - rightData[idx + 2]);
+            const delta = dr + dg + db;
+            if (delta <= 8) continue;
+
+            let matched = false;
+            for (let k = 0; k < ch.diffs.length; k++) {
+              const d = ch.diffs[k];
+              const dist = Math.hypot(x - d.x, y - d.y);
+              if (dist <= d.r + 3) {
+                matched = true;
+                perDiff[k].changedPixels += 1;
+                if (delta >= 45) perDiff[k].strongPixels += 1;
+                perDiff[k].sumDelta += delta;
+                break;
+              }
+            }
+            if (!matched) {
+              outsideDriftPixels += 1;
+              if (delta > maxOutsideDelta) maxOutsideDelta = delta;
+            }
+          }
+        }
+
+        results.push({
+          chapterId: ch.id,
+          title: ch.title,
+          diffCount: ch.diffs.length,
+          outsideDriftPixels,
+          maxOutsideDelta,
+          diffs: perDiff.map((p) => ({
+            id: p.id,
+            changedPixels: p.changedPixels,
+            strongPixels: p.strongPixels,
+            meanDelta: p.changedPixels > 0 ? Math.round(p.sumDelta / p.changedPixels) : 0,
+          })),
+        });
+      }
+      return results;
+    },
+  };
 }

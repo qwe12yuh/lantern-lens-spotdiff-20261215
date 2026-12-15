@@ -1,61 +1,58 @@
-// Every tuning number and colour in one place. The playfield is a fixed 1280x720 logical area;
-// the renderer scales it to the window, so no rule below depends on the screen size.
+// Core layout geometry, scoring rules, and visual tokens for Lantern & Lens.
 
-export const FIELD = { width: 1280, height: 720, groundY: 664 };
+export const VIEWPORT_W = 1280;
+export const VIEWPORT_H = 720;
+export const STAGE_W = 1280;
+export const STAGE_H = 632;
 
-/** The simulation's fixed step, in seconds: 60 updates a second whatever the display's rate. */
-export const STEP = 1 / 60;
+// Twin storybook plate geometry (occupies >76% of the 1280x720 viewport in pure art)
+export const PLATE_W = 600;
+export const PLATE_H = 588;
+export const PLATE_SUPERSAMPLE = 2;
 
-export const PLAYER = {
-  width: 72,
-  height: 24,
-  speed: 560,
-  invulnerable: 1.5,
-};
+export const LEFT_PANEL = Object.freeze({
+  x: 24,
+  y: 22,
+  w: PLATE_W,
+  h: PLATE_H,
+  label: 'PLATE A · ORIGINAL',
+});
 
-export const LIVES = 3;
+export const RIGHT_PANEL = Object.freeze({
+  x: 656,
+  y: 22,
+  w: PLATE_W,
+  h: PLATE_H,
+  label: 'PLATE B · VARIANT',
+});
 
-export const BLOCK = {
-  minWidth: 40,
-  maxWidth: 110,
-  height: 36,
-  speed: 240,
-  speedPerLevel: 30,
-  speedJitter: 90,
-  interval: 0.55,
-  intervalScale: 0.88,
-  minInterval: 0.14,
-  dodgePoints: 1,
-};
+export const RULES = Object.freeze({
+  baseFindPoints: 150,
+  streakStepPoints: 50,
+  maxStreakBonus: 350,
+  wrongClickPenaltySec: 5,
+  hintsPerChapter: 3,
+  hintDurationSec: 6.5,
+  warningThresholdSec: 40,
+  urgencyThresholdSec: 25,
+  timeBonusPerSec: 10,
+  perfectAccuracyBonus: 300,
+  loupeRadius: 72,
+  loupeZoom: 2.25,
+  keyboardCursorSpeed: 310,
+});
 
-export const COIN = {
-  size: 24,
-  speed: 190,
-  speedPerLevel: 14,
-  interval: 1.4,
-  intervalJitter: 0.8,
-  points: 10,
-};
-
-/** Seconds of play per level, and the last level: speeds and spawn rates stop growing there. */
-export const LEVEL = { seconds: 12, max: 12 };
-
-/** How many falling things can exist at once; the pool is allocated once, at boot. */
-export const POOL_SIZE = 64;
-
-export const PALETTE = {
-  backdrop: '#11141b',
-  sky: '#1b1f2a',
-  ground: '#2a3040',
-  player: '#4fc3f7',
-  block: '#e5534b',
-  coin: '#f2c94c',
-  panel: '#252b38',
-  text: '#eef1f5',
-  muted: '#8b93a3',
-};
-
-export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
-
-/** Where the best score is kept between visits (this browser only). */
-export const BEST_KEY = 'block-dodger.best';
+export const PALETTE = Object.freeze({
+  walnutDark: '#1a110b',
+  walnutMid: '#2f1f14',
+  walnutLight: '#493121',
+  brassLight: '#f6d88c',
+  brassMid: '#c89b47',
+  brassDark: '#6f4e1c',
+  markerGold: '#ffd96e',
+  markerEmerald: '#4ce39e',
+  hintGold: '#ffca52',
+  missRed: '#ef4c43',
+  inkWarm: '#2a1d17',
+  inkSlate: '#1c2330',
+});
