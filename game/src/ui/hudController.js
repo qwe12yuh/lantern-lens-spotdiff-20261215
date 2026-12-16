@@ -29,10 +29,12 @@ export function createHudController(engine, audio, onRefreshAll) {
     undoBtn: document.getElementById('btn-undo'),
     pauseBtn: document.getElementById('btn-pause'),
     muteBtn: document.getElementById('btn-mute'),
+    viewBtn: document.getElementById('btn-view'),
     restartBtn: document.getElementById('btn-restart'),
   };
 
   let lastPipChapterId = '';
+  let lastHudKey = '';
 
   function ensurePips(count) {
     if (lastPipChapterId === engine.state.chapter.id && els.wickPips.childElementCount === count) return;
@@ -47,6 +49,14 @@ export function createHudController(engine, audio, onRefreshAll) {
     const total = ch.diffs.length;
     const found = state.foundIds.size;
     const remaining = total - found;
+    const hudKey = [
+      ch.id, mode.id, state.dailyCaseCode, state.phase, found, state.timeLimit,
+      Math.ceil(state.timeLeft), Math.round(state.timeLeft * 10), state.score,
+      state.streak, state.hintsLeft, engine.isLoupeVisible(), state.lensMode,
+      state.shutterBlinkCooldown > 0, engine.canUndo(), audio.isMuted(),
+    ].join('|');
+    if (hudKey === lastHudKey) return;
+    lastHudKey = hudKey;
     const atlas = engine.getAtlasSummary();
 
     els.atlasCounter.textContent = `${atlas.foundSlips}/${atlas.totalSlips} SLIPS · ${atlas.chapterCount} CH · 6 FORGERS`;
@@ -91,7 +101,7 @@ export function createHudController(engine, audio, onRefreshAll) {
 
     els.blinkBtn.disabled = state.shutterBlinkCooldown > 0 || state.phase !== 'playing';
     els.undoBtn.disabled = !engine.canUndo() || state.phase !== 'playing';
-    els.pauseBtn.textContent = state.phase === 'paused' ? '▶' : '❚❚';
+    els.pauseBtn.setAttribute('aria-label', state.phase === 'paused' ? 'Resume' : 'Pause');
     els.muteBtn.setAttribute('aria-pressed', String(audio.isMuted()));
   }
 
@@ -130,6 +140,15 @@ export function createHudController(engine, audio, onRefreshAll) {
   els.muteBtn.addEventListener('click', () => {
     audio.toggleMute();
     onRefreshAll();
+  });
+  els.viewBtn.disabled = !document.fullscreenEnabled;
+  els.viewBtn.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      els.viewBtn.title = 'Fullscreen unavailable in this view';
+    }
   });
   els.restartBtn.addEventListener('click', () => {
     audio.unlock();

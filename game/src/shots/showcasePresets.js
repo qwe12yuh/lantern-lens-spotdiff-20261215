@@ -7,6 +7,13 @@ export function applyShowcasePreset(engine, shotName) {
     if (diff) engine.markDifferenceFound(diff, panel, true);
   };
 
+  const inspect = (id, lens) => {
+    const { x, y } = state.chapter.diffs.find(d => d.id === id);
+    state.loupeToggle = true;
+    state.lensMode = lens;
+    Object.assign(state.pointer, { inside: true, panel: 'left', plateX: x, plateY: y });
+  };
+
   if (shotName === 'cover') {
     // Shot 1: Chapter I Bookshop & Apothecary Atelier — 4 numbered anomalies found, 8 unfound,
     // burning oil-wick, live 6-Forger Deduction Strip narrowing suspects, crisp narrated discovery log!
@@ -32,7 +39,7 @@ export function applyShowcasePreset(engine, shotName) {
     ];
     state.wick.comboToast = null;
     state.keyboardCursor.active = false;
-    state.pointer.inside = false;
+    inspect('amber-potion', 'daylight');
     return true;
   }
 
@@ -45,17 +52,12 @@ export function applyShowcasePreset(engine, shotName) {
     markById('right-dome-lamp', 'right');
     markById('morpho-butterfly', 'right');
     markById('hanging-basket', 'left');
-    markById('bench-books', 'left');
+    markById('mosaic-medallion', 'left');
     for (const meta of state.foundMeta.values()) meta.animAge = 1.2;
     state.callouts = [];
     state.wick.comboToast = null;
     state.sparkles = [];
-    state.loupeToggle = true;
-    state.lensMode = 'uv';
-    state.pointer.inside = true;
-    state.pointer.panel = 'left';
-    state.pointer.plateX = 102;
-    state.pointer.plateY = 342;
+    inspect('specimen-jar', 'uv');
     engine.triggerHint('koi-pond', true);
     if (state.activeHint) state.activeHint.age = 0.85;
     return true;
@@ -67,7 +69,7 @@ export function applyShowcasePreset(engine, shotName) {
     engine.loadChapter(engine.getChapterIndexById('observatory'), { preserveScore: false });
     state.timeLeft = 23; // will deduct -5s down to 0:18 on triggerMiss!
     state.elapsed = 14.3;
-    markById('crescent-moon', 'left');
+    markById('triple-candles', 'left');
     markById('constellation-star', 'right');
     markById('barn-owl', 'left');
     markById('wall-starchart', 'right');
@@ -76,7 +78,8 @@ export function applyShowcasePreset(engine, shotName) {
     for (const meta of state.foundMeta.values()) meta.animAge = 1.2;
     state.callouts = [];
     state.sparkles = [];
-    engine.triggerMiss(214, 244, 'left', true);
+    engine.triggerMiss(264, 266, 'left', true);
+    inspect('crescent-moon', 'oil');
     state.timeLeft = 18;
     state.shakeTime = 0;
     if (state.missEffects[0]) state.missEffects[0].age = 0.24;
@@ -113,7 +116,7 @@ export function applyShowcasePreset(engine, shotName) {
       for (const d of ch.diffs) set.add(d.id);
       state.atlasFoundByChapter.set(ch.id, set);
     }
-    // Partial finds on three additional chapters so the 6x4 Atlas feels alive
+    // Partial finds on three additional chapters across three wings
     for (const [chId, n] of [['harbor', 7], ['cartographerDome', 5], ['royalMint', 4]]) {
       const ch = engine.chapters.find((c) => c.id === chId);
       if (!ch) continue;
@@ -125,7 +128,7 @@ export function applyShowcasePreset(engine, shotName) {
     engine.loadChapter(engine.getChapterIndexById('patisserie'), { preserveScore: false });
     state.score = 18450;
     state.timeLeft = 78;
-    state.misses = 1;
+    state.misses = 0;
     state.elapsed = 16.2;
     // Mark 11 slips, unmask The Glasswright early for dramatic Case-Closed verdict, then finish 12th slip!
     const diffs = state.chapter.diffs;

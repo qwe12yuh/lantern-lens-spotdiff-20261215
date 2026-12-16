@@ -46,10 +46,10 @@ export function drawNumberedFoundMarker(ctx, panel, diff, meta, elapsed, neighbo
   ctx.arc(0, 0, r, -Math.PI / 2, sweep - Math.PI / 2);
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#17140ef0';
-  ctx.lineWidth = 3.8;
+  ctx.lineWidth = 5.6;
   ctx.stroke();
   ctx.strokeStyle = metal;
-  ctx.lineWidth = 1.95;
+  ctx.lineWidth = 3.3;
   ctx.stroke();
 
   if (t >= 0.8 && meta.order) {
@@ -76,7 +76,7 @@ export function drawNumberedFoundMarker(ctx, panel, diff, meta, elapsed, neighbo
     ctx.fillStyle = '#0a3028';
     ctx.fill();
     ctx.fillStyle = '#fff7cb';
-    ctx.font = '900 10px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.font = '900 11px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(meta.order), 0, 0.5);

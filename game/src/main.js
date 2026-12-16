@@ -1,16 +1,16 @@
-export const SPEC={chapters:24,diffs:288,forgers:6,tells:12,modes:4,lenses:3,seeds:9999};
+export const SPEC = {chapters:24,diffs:288,forgers:6,tells:12,modes:4,lenses:3,seeds:9999};
 
 import { ATLAS_METADATA, bakeChapterPlates, getAllChapters } from './atlas/chapterRegistry.js';
 import { getAllForgers, getForgerById } from './deduction/forgerDossier.js';
-import { getTellCount } from './deduction/forensicTells.js';
 import { createOilLanternWickSystem } from './lantern/oilWickTension.js';
-import { LENS_ORDER } from './optics/spectralLoupe.js';
-import { renderUvFluorescencePass } from './optics/uvFluorescenceLayer.js';
 import { verifyAllSlipsZeroDrift } from './verify/pixelDiffAudit.js';
-import { buildPrescriptiveMissAudit } from './feedback/missAuditCompass.js';
 import { createArchivistAudioSynth } from './audio/archivistFoley.js';
+import { buildPrescriptiveMissAudit } from './feedback/missAuditCompass.js';
+import { getTellCount } from './deduction/forensicTells.js';
 import { MODE_ORDER } from './modes/expeditionModes.js';
 import { renderExhibitionStage } from './render/stageComposer.js';
+import { LENS_ORDER } from './optics/spectralLoupe.js';
+import { renderUvFluorescencePass } from './optics/uvFluorescenceLayer.js';
 import { createAtlasAndForgerModalController } from './ui/atlasCaseModal.js';
 
 import { initTellFamilies } from './tells/tellRegistryLoader.js';
@@ -104,6 +104,7 @@ export function bootLanternAndLens() {
   const shotName = params.get('shot');
   const frozenShot = shotName ? applyShowcasePreset(engine, shotName) : false;
 
+  shell.classList.toggle('frozen', frozenShot);
   refreshAllUI();
   renderNow();
   window.__SHOT_READY__ = true;

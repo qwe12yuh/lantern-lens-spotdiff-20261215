@@ -18,13 +18,23 @@ export function drawUrgencyVignette(ctx, timeLeft, elapsed) {
       panel.y + panel.h * 0.5,
       panel.w * 0.72
     );
-    vig.addColorStop(0, 'rgba(224,56,44,0)');
-    vig.addColorStop(0.7, `rgba(224,56,44,${(alpha * 0.48).toFixed(3)})`);
-    vig.addColorStop(1, `rgba(235,58,42,${(alpha * 1.05).toFixed(3)})`);
+    vig.addColorStop(0, 'rgba(244,106,16,0)');
+    vig.addColorStop(0.7, `rgba(244,106,16,${(alpha * 0.48).toFixed(3)})`);
+    vig.addColorStop(1, `rgba(255,141,30,${(alpha * 1.05).toFixed(3)})`);
     ctx.fillStyle = vig;
     ctx.fillRect(panel.x, panel.y, panel.w, panel.h);
 
-    ctx.strokeStyle = `rgba(255,102,84,${(0.55 + 0.4 * pulse).toFixed(3)})`;
+    // Concentrate the wick glow at the edges to leave the evidence legible.
+    for (const [x,y,dx,dy] of [[0,0,52,0],[panel.w,0,-52,0],[0,0,0,52],[0,panel.h,0,-52]]) {
+      const glow = ctx.createLinearGradient(panel.x+x, panel.y+y, panel.x+x+dx, panel.y+y+dy);
+      glow.addColorStop(0, `rgba(255,174,31,${alpha * 1.6})`);
+      glow.addColorStop(.38, `rgba(255,81,10,${alpha * .55})`);
+      glow.addColorStop(1, '#ff440000');
+      ctx.fillStyle = glow;
+      ctx.fillRect(panel.x+x, panel.y+y, dx || panel.w, dy || panel.h);
+    }
+
+    ctx.strokeStyle = `rgba(255,187,72,${(0.55 + 0.4 * pulse).toFixed(3)})`;
     ctx.lineWidth = 4;
     ctx.strokeRect(panel.x + 1.5, panel.y + 1.5, panel.w - 3, panel.h - 3);
   }
@@ -37,19 +47,19 @@ export function drawUrgencyVignette(ctx, timeLeft, elapsed) {
 
   const secs = Math.max(0, Math.ceil(timeLeft));
   const label = `WICK LOW · 0:${String(secs).padStart(2, '0')}`;
-  ctx.font = '800 11.5px ui-monospace, Menlo, monospace';
-  const pillW = Math.max(146, ctx.measureText(label).width + 24);
+  ctx.font = '900 15px ui-monospace, Menlo, monospace';
+  const pillW = Math.max(190, ctx.measureText(label).width + 44);
   ctx.fillStyle = 'rgba(54,12,12,0.95)';
   ctx.strokeStyle = `rgba(255,114,98,${(0.68 + 0.32 * pulse).toFixed(3)})`;
   ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.roundRect(STAGE_W * 0.5 - pillW * 0.5, STAGE_H - 34, pillW, 24, 8);
+  ctx.roundRect(STAGE_W * 0.5 - pillW * 0.5, STAGE_H - 38, pillW, 30, 8);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#ffaba3';
+  ctx.fillStyle = '#ffe394';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  drawOilFlame(ctx, STAGE_W * 0.5 - 56, STAGE_H - 14, 16 + pulse, true);
+  drawOilFlame(ctx, STAGE_W * 0.5 - 73, STAGE_H - 12, 21 + pulse, true);
   ctx.fillText(label, STAGE_W * 0.5 + 9, STAGE_H - 21.5);
   ctx.restore();
 }

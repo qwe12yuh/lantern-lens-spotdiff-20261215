@@ -30,7 +30,10 @@ const describeQuadrant = (x, y, plateW = 600, plateH = 564) => {
  * explains WHY the spot matched across both plates + provides a subtle directional compass bearing
  * toward the nearest unfound slip without giving away the exact object!
  */
-export function buildPrescriptiveMissAudit(clickX, clickY, panel, chapter, foundIds, penaltySec, plateW = 600, plateH = 564) {
+export function buildPrescriptiveMissAudit(
+  clickX, clickY, panel, chapter, foundIds, penaltySec,
+  plateW = 600, plateH = 564
+) {
   const unfound = chapter.diffs.filter((d) => !foundIds.has(d.id));
   if (unfound.length === 0) return null;
 

@@ -3,7 +3,7 @@
 
 import { getAllChapters } from '../atlas/chapterRegistry.js';
 import { getTellFamily } from '../deduction/forensicTells.js';
-import { getAllForgers } from '../deduction/forgerDossier.js';
+import { PLATE_W } from '../config.js';
 import { portraitAt } from '../forgers/portraitEngraving.js';
 import {
   DIFFICULTY_ORDER,
@@ -25,156 +25,114 @@ const scalesIcon = `<svg viewBox="0 0 20 18" width="1.15em" height="1em" aria-hi
     stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
 </svg>`;
 
-function renderStars(count) {
-  let out = '';
-  for (let i = 1; i <= 3; i++) {
-    out += `<span class="star ${i <= count ? 'lit' : ''}">★</span>`;
-  }
-  return out;
+const wingNames = ['I', 'II', 'III', 'IV'];
+const wingSize = 6;
+
+function buildStats(stats) {
+  return `<div class="kpi-grid">${stats.map(([value, label]) =>
+    `<div class="kpi-box"><strong>${value}</strong><span>${label}</span></div>`
+  ).join('')}</div>`;
+}
+
+function buildEvidence(entries) {
+  const rows = entries.map(e =>
+    `<li><b style="color:${e.color}">#${e.order} ${escapeHtml(e.symbol)}</b>${escapeHtml(e.caption)}</li>`
+  ).join('');
+  return `<ul class="recap">${rows || '<li>Spot a slip on either plate to start gathering evidence.</li>'}</ul>`;
 }
 
 export function createAtlasAndForgerModalController(engine, onRefreshAll) {
   const modal = document.getElementById('atlas-modal');
   const card = document.getElementById('atlas-card');
+  const previews = new Map();
   let lastRenderKey = '';
+  let activeWing = 0;
+  let lastChapter = null;
 
-  function buildVerdictPane(state, summary, atlasSummary) {
-    const isComplete = state.phase === 'chapterComplete' || state.phase === 'atlasComplete';
-    const isTimeUp = state.phase === 'timeUp';
-    const culprit = summary ? summary.culprit : engine.getForgerById(state.chapter.culpritId);
-    const unmasked = state.dossier.verdictStatus === 'unmasked';
+  function buildVerdictPane(state, summary, atlas) {
+    const ch = state.chapter;
+    const finished = ['chapterComplete', 'atlasComplete', 'timeUp'].includes(state.phase);
+    const timeUp = state.phase === 'timeUp';
+    const closed = state.dossier.verdictStatus === 'unmasked';
+    const title = timeUp ? 'Oil Wick Burned Out' : state.phase === 'atlasComplete'
+      ? "Forger’s Atlas Sealed" : finished ? `Chapter ${ch.roman} Cleared` : `Chapter ${ch.roman} · Field Notes`;
+    const mode = engine.getActiveMode();
+    const stats = finished ? [
+      [`${summary.found}/${summary.total}`, 'Slips'],
+      [timeUp ? '—' : summary.stars === 3 && !summary.mistakes && closed && !state.dossier.wrongAccusations
+        ? 'S' : ['—','C','B','A'][summary.stars], 'Grade'],
+      [state.score.toLocaleString(), 'Score'],
+      [summary.mistakes || 'Zero', summary.mistakes === 1 ? 'Miss' : 'Misses'],
+    ] : [
+      [`${atlas.foundSlips}/${atlas.totalSlips}`, 'Slips'],
+      [atlas.clearedCount, 'Cleared'], [atlas.unmaskedCount, 'Unmasked'],
+      [state.score.toLocaleString(), 'Score'],
+    ];
 
-    if (isComplete || isTimeUp) {
-      const title =
-        state.phase === 'atlasComplete'
-          ? "Grand Forger's Atlas Sealed!"
-          : isTimeUp
-          ? 'Oil Wick Burned Out'
-          : `Chapter ${summary.chapter.roman} Cleared`;
-      const subtitle = isTimeUp
-        ? `${summary.found} / ${summary.total} slips verified in ${summary.chapter.title}`
-        : `${summary.chapter.title} · ${summary.chapter.paletteName}`;
+    const culprit = closed && engine.getForgerById(ch.culpritId);
+    const evidence = buildEvidence(finished ? summary.recap : state.discoveryLog.recent(4));
+    const portrait = culprit ? `
+      <div class="verdict-portrait">${portraitAt(culprit, 'verdict')}
+        <span class="wax-seal">${scalesIcon}</span>
+      </div>` : '';
+    const verdict = culprit ? `
+      <div class="verdict-stamp">UNMASKED · CASE CLOSED</div>
+      <h3>${escapeHtml(culprit.epithet)}</h3>
+      <p>${escapeHtml(culprit.fullName)} · +${state.dossier.verdictBonus} verdict bonus</p>` : `
+      <h3>${state.dossier.verdictStatus === 'wrongAccusation' ? 'Wrong suspect' : 'Case open'}</h3>
+      <p>Match the evidence to a signature, then select a portrait to accuse.</p>`;
+    const actions = finished ? `
+      ${!timeUp && summary.hasNextChapter ? '<button class="btn-primary" data-action="next">Next Plate →</button>' : ''}
+      <button data-action="replay">${timeUp ? 'Relight Wick' : 'Replay Plate'}</button>
+      <button data-action="close">Inspect Board</button>` : `
+      <button class="btn-primary" data-action="close">Resume Study</button>
+      <button data-action="replay">Restart Plate</button>`;
 
-      const verdictHtml =
-        unmasked && culprit
-          ? `<div class="verdict-card unmasked">
-              <div class="verdict-portrait">${portraitAt(culprit, 'verdict')}</div>
-              <div class="verdict-copy">
-                <div class="verdict-stamp">UNMASKED</div>
-                <div class="verdict-name">${escapeHtml(culprit.epithet)}</div>
-                <div class="verdict-alias">${escapeHtml(culprit.fullName)} · +${state.dossier.verdictBonus} Verdict Bonus</div>
-                <div class="verdict-quote">${escapeHtml(culprit.verdictQuote)}</div>
-              </div>
-            </div>`
-          : `<div class="verdict-card open-case">
-              <div class="verdict-open-title">${scalesIcon} Case Still Open — Accuse a Suspect!</div>
-              <div class="verdict-open-sub">Click any matching Forger portrait on the right to stamp their Case Closed for +300 Bonus.</div>
-            </div>`;
-
-      const recapHtml = (summary.recap || [])
-        .map(
-          (e) =>
-            `<li><span class="recap-num" style="border-color:${e.color}">#${e.order}</span><span class="recap-tell" style="color:${e.color}">${escapeHtml(e.symbol)}</span><span>${escapeHtml(e.caption)}</span></li>`
-        )
-        .join('');
-
-      return `
-        <div class="modal-verdict-pane">
-          <div class="verdict-kicker">${escapeHtml(summary.mode.fullTitle.toUpperCase())} · ${escapeHtml(summary.difficulty.label.toUpperCase())}${summary.mode.id === 'daily' ? ` · ${escapeHtml(state.dailyCaseCode)}` : ''}</div>
-          <h2 class="verdict-title">${escapeHtml(title)}</h2>
-          <p class="verdict-sub">${escapeHtml(subtitle)}</p>
-          <div class="verdict-stars">${renderStars(summary.stars)}</div>
-          ${verdictHtml}
-          <div class="kpi-grid">
-            <div class="kpi-box"><span class="kpi-label">Accuracy</span><span class="kpi-val">${summary.accuracy}%</span></div>
-            <div class="kpi-box"><span class="kpi-label">Mistakes</span><span class="kpi-val">${summary.mistakes}</span></div>
-            <div class="kpi-box"><span class="kpi-label">Oil Bonus</span><span class="kpi-val">+${summary.timeBonus}</span></div>
-            <div class="kpi-box"><span class="kpi-label">Atlas Slips</span><span class="kpi-val">${atlasSummary.foundSlips}/${atlasSummary.totalSlips}</span></div>
-          </div>
-          ${recapHtml ? `<div class="recap-box"><div class="recap-head">Forensic Evidence Recap</div><ul>${recapHtml}</ul></div>` : ''}
-          <div class="verdict-actions">
-            ${
-              !isTimeUp && summary.hasNextChapter
-                ? `<button type="button" class="btn-primary" data-action="next">Next Plate →</button>`
-                : ''
-            }
-            <button type="button" class="btn-secondary" data-action="replay">${isTimeUp ? 'Relight Wick' : 'Replay Plate'}</button>
-            <button type="button" class="btn-ghost" data-action="close">Inspect Board</button>
-          </div>
-        </div>
-      `;
-    }
-
-    const activeCh = state.chapter;
-    const recent = state.discoveryLog.recent(4);
-    const recentHtml = recent.length
-      ? recent
-          .map(
-            (e) =>
-              `<li><span class="recap-num" style="border-color:${e.color}">#${e.order}</span><span class="recap-tell" style="color:${e.color}">${escapeHtml(e.symbol)}</span><span>${escapeHtml(e.caption)}</span></li>`
-          )
-          .join('')
-      : `<li class="recap-empty">Spot anomalies on Plate A or B to pin Tells and narrow the 6 Guild Forgers.</li>`;
-
-    return `
-      <div class="modal-verdict-pane">
-        <div class="verdict-kicker">THE FORGER'S ATLAS · ${atlasSummary.chapterCount} CHAPTERS · ${atlasSummary.totalSlips} VERIFIED SLIPS</div>
-        <h2 class="verdict-title">Ch. ${escapeHtml(activeCh.roman)} · ${escapeHtml(activeCh.title)}</h2>
-        <p class="verdict-sub">${escapeHtml(activeCh.subtitle)}</p>
-        <div class="kpi-grid">
-          <div class="kpi-box"><span class="kpi-label">Atlas Found</span><span class="kpi-val">${atlasSummary.foundSlips}/${atlasSummary.totalSlips}</span></div>
-          <div class="kpi-box"><span class="kpi-label">Cleared</span><span class="kpi-val">${atlasSummary.clearedCount}/${atlasSummary.chapterCount}</span></div>
-          <div class="kpi-box"><span class="kpi-label">Unmasked</span><span class="kpi-val">${atlasSummary.unmaskedCount}/${atlasSummary.chapterCount}</span></div>
-          <div class="kpi-box"><span class="kpi-label">Score</span><span class="kpi-val">${state.score.toLocaleString()}</span></div>
-        </div>
-        <div class="recap-box">
-          <div class="recap-head">Active Plate Evidence (${state.foundIds.size}/${activeCh.diffs.length})</div>
-          <ul>${recentHtml}</ul>
-        </div>
-        <div class="verdict-actions">
-          <button type="button" class="btn-primary" data-action="close">Resume Study</button>
-          <button type="button" class="btn-secondary" data-action="replay">Restart Plate</button>
+    return `<section class="modal-verdict-pane">
+      <div class="verdict-kicker">${escapeHtml(mode.id === 'daily' ? state.dailyCaseCode : mode.label)} · ${engine.getActiveDifficulty().label}</div>
+      <div class="verdict-banner">
+        ${portrait}
+        <div class="verdict-copy">
+          <h2>${title}</h2>
+          <div class="verdict-sub">${escapeHtml(ch.title)}</div>
+          ${verdict}
         </div>
       </div>
-    `;
+      ${buildStats(stats)}
+      <div class="verdict-actions">${actions}<button data-action="evidence" aria-expanded="false">Evidence</button></div>
+      <div class="case-notes" hidden>
+        <h3>Forensic Evidence</h3>
+        ${finished ? `<p>${summary.accuracy}% accuracy · +${summary.timeBonus} oil · ${summary.stars}/3 stars</p>` : ''}
+        ${evidence}
+        ${culprit ? `<em>${escapeHtml(culprit.verdictQuote)}</em>` : ''}
+      </div>
+    </section>`;
   }
 
   function buildForgersRow(state) {
-    const evals = engine.evaluateSuspects();
-    const unmaskedId = state.dossier.verdictStatus === 'unmasked' ? state.dossier.trueCulpritId : null;
-    const allForgers = getAllForgers();
-    const cards = (evals.length ? evals : allForgers.map((forger) => ({ forger, matchedCount: 0, totalRequired: 3, matchedTells: [], eliminated: false, primeSuspect: false }))).map((row) => {
+    const closed = state.dossier.verdictStatus === 'unmasked';
+    const cards = engine.evaluateSuspects().map(row => {
       const f = row.forger;
-      const isCulprit = unmaskedId === f.id;
-      const unmaskedCount = state.dossier.forgerUnmaskCounts.get(f.id) || 0;
-      const tellPills = f.tells
-        .map((tid) => {
-          const t = getTellFamily(tid);
-          const matched = row.matchedTells.includes(tid);
-          return `<span class="forger-tell-dot ${matched ? 'hit' : ''}" title="${escapeHtml(t.label)}" style="--tell-c:${t.color}">${escapeHtml(t.symbol)}</span>`;
-        })
-        .join('');
-      return `
-        <button type="button" class="forger-card ${isCulprit ? 'unmasked' : ''} ${row.primeSuspect ? 'prime' : ''} ${row.eliminated ? 'cleared' : ''}" data-accuse="${f.id}" title="Accuse ${escapeHtml(f.epithet)} (${escapeHtml(f.fullName)})">
-          <div class="forger-portrait">${portraitAt(f, 'atlas')}${isCulprit ? `<span class="forger-wax-stamp">UNMASKED</span>` : ''}</div>
-          <div class="forger-meta">
-            <div class="forger-epithet">${escapeHtml(f.epithet.replace(/^The /, ''))}</div>
-            <div class="forger-tells">${tellPills}<span class="forger-score">${isCulprit ? '3/3' : unmaskedId ? 'OUT' : `${row.matchedCount}/${row.totalRequired}`}</span></div>
-            <div class="forger-foot">${isCulprit ? 'Case Closed' : unmaskedCount > 0 ? `Caught ×${unmaskedCount}` : row.eliminated ? 'Ruled Out' : 'Accuse'}</div>
-          </div>
-        </button>
-      `;
+      const caught = closed && state.dossier.trueCulpritId === f.id;
+      const pills = f.tells.map(tid => {
+        const t = getTellFamily(tid);
+        return `<span class="forger-tell-dot ${row.matchedTells.includes(tid) ? 'hit' : ''}" title="${escapeHtml(t.label)}" style="--tell-c:${t.color}">${escapeHtml(t.symbol)}</span>`;
+      }).join('');
+      const status = caught ? 'Unmasked' : row.eliminated ? 'Ruled out' : 'Accuse';
+      const name = f.epithet.split(' ').at(-1);
+      const count = state.dossier.forgerUnmaskCounts.get(f.id) || 0;
+      return `<button class="forger-card ${caught ? 'unmasked' : row.eliminated ? 'cleared' : row.primeSuspect ? 'prime' : ''}"
+        data-accuse="${f.id}" ${closed ? 'disabled' : ''} title="${status} · ${escapeHtml(f.epithet)} · ${escapeHtml(f.fullName)} · Caught ×${count}">
+        <div class="forger-portrait">${portraitAt(f, 'atlas')}</div>
+        <strong>${escapeHtml(name)}</strong>
+        <span class="forger-status">${status}</span>
+        ${closed ? '' : `<div class="forger-tells">${pills}<b>${row.matchedCount}/${row.totalRequired}</b></div>`}
+      </button>`;
     });
-
-    return `
-      <div class="atlas-section">
-        <div class="atlas-head-row">
-          <span class="atlas-section-title">6 Guild Forgers · Forensic Tell Signatures</span>
-          <span class="atlas-section-hint">Click a suspect portrait to Accuse (+450 Bold / +300 Case Closed)</span>
-        </div>
-        <div class="forger-grid">${cards.join('')}</div>
-      </div>
-    `;
+    return `<div class="atlas-head-row">
+      <h2>Guild of Forgers</h2>
+      <span>${closed ? 'Six dossiers · Verdict sealed' : 'Accuse a suspect · +450 bold / +300 after clearing'}</span>
+    </div><div class="forger-grid">${cards.join('')}</div>`;
   }
 
   function buildModesAndSeedRow(state) {
@@ -208,40 +166,51 @@ export function createAtlasAndForgerModalController(engine, onRefreshAll) {
     `;
   }
 
-  function buildTwentyFourChapterGrid(state) {
+  function buildFolio(state, atlas) {
     const chapters = getAllChapters();
-    const tiles = chapters
-      .map((ch, idx) => {
-        const foundCount = state.atlasFoundByChapter.get(ch.id)?.size ?? 0;
-        const cleared = state.clearedChapters.has(ch.id);
-        const unmasked = state.dossier.unmaskedChapters.has(ch.id);
-        const stars = state.chapterStars.get(ch.id) || 0;
-        const isCurrent = idx === state.chapterIndex;
-        return `
-          <button type="button" class="chapter-tile ${isCurrent ? 'current' : ''} ${cleared ? 'cleared' : ''}" data-chapter="${idx}" style="--ch-accent:${ch.paletteAccent}">
-            <div class="tile-top">
-              <span class="tile-roman">${escapeHtml(ch.roman)}</span>
-              <span class="tile-progress">${foundCount}/${ch.diffs.length}${unmasked ? ' ' + scalesIcon : ''}</span>
-            </div>
-            <div class="tile-name">${escapeHtml(ch.title)}</div>
-            <div class="tile-foot">
-              <span class="tile-swatch"></span>
-              <span class="tile-stars">${stars > 0 ? '★'.repeat(stars) : escapeHtml(ch.paletteName.split(' ')[0])}</span>
-            </div>
-          </button>
-        `;
-      })
-      .join('');
-
-    return `
-      <div class="atlas-section">
-        <div class="atlas-head-row">
-          <span class="atlas-section-title">24-Chapter Exhibition Atlas · 288 Verified Slips</span>
-          <span class="atlas-section-hint">Zero-drift pixel verified across 24 palettes · 4 cases per Forger</span>
+    const start = activeWing * wingSize;
+    const tabs = wingNames.map((name, i) => {
+      const group = chapters.slice(i * wingSize, (i+1) * wingSize);
+      const cleared = group.filter(ch => state.clearedChapters.has(ch.id)).length;
+      return `<button data-wing="${i}" aria-pressed="${i === activeWing}">Wing ${name} <span>${cleared}/${group.length}</span></button>`;
+    });
+    const tiles = chapters.slice(start, start+wingSize).map((ch, i) => {
+      const found = state.atlasFoundByChapter.get(ch.id)?.size ?? 0;
+      const cleared = state.clearedChapters.has(ch.id);
+      const stars = state.chapterStars.get(ch.id) || 0;
+      const unmasked = state.dossier.unmaskedChapters.has(ch.id);
+      return `<button class="chapter-tile" data-chapter="${start+i}" aria-current="${ch === state.chapter}"
+          title="${escapeHtml(ch.paletteName)} · ${stars}/3 stars${unmasked ? ' · Unmasked' : ''}">
+        <div class="tile-scene"><span class="tile-roman${ch.roman.length >= 4 ? ' long' : ''}">${ch.roman}</span>
+          ${cleared ? '<span class="wax-seal" aria-label="Cleared">✓</span>' : ''}
         </div>
-        <div class="chapter-grid-24">${tiles}</div>
-      </div>
-    `;
+        <strong>${escapeHtml(ch.title)}</strong>
+        <div class="tile-progress"><span style="--progress:${100*found/ch.diffs.length}%"></span>${found}/${ch.diffs.length}</div>
+      </button>`;
+    });
+    return `<section class="atlas-folio">
+      <div class="wing-strip"><h2>The Forger’s Atlas</h2>${tabs.join('')}</div>
+      <div class="chapter-grid">${tiles.join('')}</div>
+      <div class="atlas-ribbon">${atlas.chapterCount} ILLUSTRATED CHAPTERS · ${atlas.totalSlips} PIXEL-VERIFIED SLIPS · ${MODE_ORDER.length} EXPEDITION MODES · 9,999 DAILY SEEDS</div>
+    </section>`;
+  }
+
+  // Paint a small original-plate landscape once per chapter, without baking full comparison pairs.
+  function mountPreviews() {
+    for (const tile of card.querySelectorAll('[data-chapter]')) {
+      const ch = engine.chapters[Number(tile.dataset.chapter)];
+      if (!previews.has(ch)) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 300;
+        canvas.height = 164;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(canvas.width / PLATE_W, canvas.width / PLATE_W);
+        ctx.translate(0, -67);
+        ch.render(ctx, false);
+        previews.set(ch, canvas);
+      }
+      tile.querySelector('.tile-scene').prepend(previews.get(ch));
+    }
   }
 
   function render() {
@@ -258,8 +227,13 @@ export function createAtlasAndForgerModalController(engine, onRefreshAll) {
       return;
     }
 
+    if (!lastRenderKey || lastChapter !== state.chapter) {
+      activeWing = Math.floor(state.chapterIndex / wingSize);
+      lastChapter = state.chapter;
+    }
     const atlasSummary = engine.getAtlasSummary();
     const renderKey = [
+      activeWing,
       state.phase,
       state.atlasOpen,
       state.modeId,
@@ -281,23 +255,38 @@ export function createAtlasAndForgerModalController(engine, onRefreshAll) {
       <div class="atlas-layout">
         ${buildVerdictPane(state, state.lastCompletionSummary, atlasSummary)}
         <div class="atlas-explorer-pane">
-          ${buildModesAndSeedRow(state)}
           ${buildForgersRow(state)}
-          ${buildTwentyFourChapterGrid(state)}
+          ${buildModesAndSeedRow(state)}
         </div>
+        ${buildFolio(state, atlasSummary)}
       </div>
     `;
+    mountPreviews();
   }
 
   card.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-wing]');
+    if (tab) {
+      activeWing = Number(tab.dataset.wing);
+      render();
+      card.querySelector('[aria-pressed="true"]').focus();
+      return;
+    }
     const actionBtn = e.target.closest('[data-action]');
     if (actionBtn) {
       const act = actionBtn.dataset.action;
+      if (act === 'evidence') {
+        const notes = card.querySelector('.case-notes');
+        notes.hidden = !notes.hidden;
+        actionBtn.textContent = notes.hidden ? 'Evidence' : 'Verdict';
+        actionBtn.setAttribute('aria-expanded', String(!notes.hidden));
+        return;
+      }
       if (act === 'next') engine.advanceToNextChapter();
       else if (act === 'replay') engine.loadChapter(engine.state.chapterIndex, { preserveScore: true });
       else if (act === 'close') {
         engine.toggleAtlas(false);
-        if (engine.state.phase === 'chapterComplete' || engine.state.phase === 'timeUp') {
+        if (['chapterComplete', 'atlasComplete', 'timeUp'].includes(engine.state.phase)) {
           engine.state.phase = 'playing';
         }
       }
@@ -327,7 +316,6 @@ export function createAtlasAndForgerModalController(engine, onRefreshAll) {
     const accuseBtn = e.target.closest('[data-accuse]');
     if (accuseBtn) {
       engine.accuseForger(accuseBtn.dataset.accuse);
-      lastRenderKey = '';
       onRefreshAll();
       return;
     }

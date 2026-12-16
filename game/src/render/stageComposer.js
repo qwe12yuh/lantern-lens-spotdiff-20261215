@@ -25,32 +25,6 @@ export function attachStageRenderLayers(layers) {
   Object.assign(stageLayers, layers);
 }
 
-function drawKeyboardCrosshair(ctx, panel, cursor, elapsed) {
-  const cx = panel.x + cursor.x;
-  const cy = panel.y + cursor.y;
-  const pulse = 0.5 + 0.5 * Math.sin(elapsed * 6);
-  ctx.save();
-  ctx.strokeStyle = 'rgba(20,12,8,0.85)';
-  ctx.lineWidth = 3.6;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 13 + pulse * 2, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeStyle = '#ffdf78';
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 13 + pulse * 2, 0, Math.PI * 2);
-  ctx.moveTo(cx - 19, cy);
-  ctx.lineTo(cx - 7, cy);
-  ctx.moveTo(cx + 7, cy);
-  ctx.lineTo(cx + 19, cy);
-  ctx.moveTo(cx, cy - 19);
-  ctx.lineTo(cx, cy - 7);
-  ctx.moveTo(cx, cy + 7);
-  ctx.lineTo(cx, cy + 19);
-  ctx.stroke();
-  ctx.restore();
-}
-
 export function renderExhibitionStage(ctx, engine) {
   const { state } = engine;
   const mode = engine.getActiveMode();
@@ -163,5 +137,31 @@ export function renderExhibitionStage(ctx, engine) {
     stageLayers.drawPauseCurtain(ctx);
   }
 
+  ctx.restore();
+}
+
+function drawKeyboardCrosshair(ctx, panel, cursor, elapsed) {
+  const cx = panel.x + cursor.x;
+  const cy = panel.y + cursor.y;
+  const pulse = 0.5 + 0.5 * Math.sin(elapsed * 6);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(20,12,8,0.85)';
+  ctx.lineWidth = 3.6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 13 + pulse * 2, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = '#ffdf78';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 13 + pulse * 2, 0, Math.PI * 2);
+  ctx.moveTo(cx - 19, cy);
+  ctx.lineTo(cx - 7, cy);
+  ctx.moveTo(cx + 7, cy);
+  ctx.lineTo(cx + 19, cy);
+  ctx.moveTo(cx, cy - 19);
+  ctx.lineTo(cx, cy - 7);
+  ctx.moveTo(cx, cy + 7);
+  ctx.lineTo(cx, cy + 19);
+  ctx.stroke();
   ctx.restore();
 }

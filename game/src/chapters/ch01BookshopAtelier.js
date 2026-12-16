@@ -1,4 +1,4 @@
-// Chapter I: Bookshop & Apothecary Atelier — Warm Amber Mahogany (10 handcrafted differences).
+// Chapter I: Bookshop & Apothecary Atelier — Warm Amber Mahogany (12 handcrafted differences).
 
 import { drawWoodPlank } from '../art/architecturePrimitives.js';
 import { drawCeramicPot, drawFoliageCluster, drawTabbyCat } from '../art/botanicalAndFaunaKit.js';
@@ -10,7 +10,6 @@ import {
   drawClockDial,
   drawGlobe,
   drawHourglass,
-  drawPotionBottle,
   drawSkeletonKey,
   drawTeapot,
 } from '../art/propsAndRelicsKit.js';
@@ -281,14 +280,12 @@ export const CH01_BOOKSHOP_ATELIER = {
     ctx.stroke();
     drawClockDial(ctx, 494, 154, 15.5, isVariant ? 2.6 : -0.5, isVariant ? -0.5 : -2.6, isVariant ? '#dce8f2' : '#fcf1d4', isVariant, ink);
 
-    // Right Shelf 3 — Apothecary rack with DIFF #7: Glowing Elixir Phial at (494, 274) -> wait shelf 3 sits y=202..268, shelf 4 sits y=282..348!
+    // The apothecary bay spans the middle shelves.
     drawBookRow(ctx, 420, 202, 66, [
       { w: 17, h: 56, color: '#9c3e32', highlight: '#bd574a', shade: '#69261d' },
       { w: 15, h: 52, color: '#395a73', highlight: '#527996', shade: '#233a4d' },
       { w: 16, h: 58, color: '#bd8a3a', highlight: '#dbab5a', shade: '#825c21' },
     ], ink);
-    // Small brass apothecary potion alcove on right shelf 3 & 4 (keep DIFF #7 centered cleanly at 494, 274 -> wait let's move potion right onto shelf 3 at y=246? No, diff #7 is at y=274 -> place potion on shelf 4 top at y=316 or set diff #7 y=246? Let's place potion cleanly on shelf 3 at (494, 250) and align diff #7 y=250!)
-    // Actually we can place a hanging brass wall bracket at (494, 274) or sit the potion on shelf 3 at y=246 — let's adjust the potion to sit right on shelf 3 (`y=248`) and keep `y: 250` cleanly! Wait: diff #7 metadata above says `y: 274`; let's place a recessed apothecary shelf niche at `y=292` right under `(494, 274)` so the glowing elixir sits directly at `(494, 274)`!
     drawBookRow(ctx, 526, 202, 66, [
       { w: 16, h: 51, color: '#a86032', highlight: '#c97c4b', shade: '#703d1d' },
       { w: 17, h: 56, color: '#5b456e', highlight: '#7a6091', shade: '#3a2b47' },
@@ -309,15 +306,7 @@ export const CH01_BOOKSHOP_ATELIER = {
       wash(ctx, bx + 94, 19, 98, 6, '#ffb54e75');
       drawStar(ctx, bx + 90, 21, 4, 7, 2.7, '#ffcc6d', ink, .8);
     }
-    wash(ctx, 501, 272, 75, 68, '#26baa12b');
-    // Recessed apothecary niche & DIFF #7: Glowing Elixir Phial at (494, 274), clipped to r=29!
-    inkRect(ctx, 470, 246, 48, 52, '#29170f', '#c99944', 1.4, 4);
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(494, 274, 29, 0, Math.PI * 2);
-    ctx.clip();
-    drawPotionBottle(ctx, 494, 278, isVariant ? '#4b5b6b' : '#45f0a8', !isVariant, isVariant ? 'round' : 'diamond', ink);
-    ctx.restore();
+    drawApothecaryBay(ctx, isVariant, ink);
 
     // 5. Rolling Brass Library Ladder
     ctx.strokeStyle = '#d4a64c';
@@ -556,3 +545,78 @@ export const CH01_BOOKSHOP_ATELIER = {
     applyPaperFinish(ctx, PLATE_W, PLATE_H, 0.085, P.vignette);
   },
 };
+
+function drawApothecaryBay(ctx, isVariant, ink) {
+  ctx.save();
+  ctx.translate(494, 274);
+  // A round-headed recess cuts through the shelf, with turned jambs and a projecting sill.
+  const backing = ctx.createRadialGradient(0, 5, 1, 0, 0, 39);
+  backing.addColorStop(0, '#ffce68');
+  backing.addColorStop(.57, '#ab5020');
+  backing.addColorStop(1, '#42191a');
+  ctx.beginPath();
+  ctx.arc(0, -11, 23, Math.PI, 0);
+  ctx.lineTo(23, 23);
+  ctx.lineTo(-23, 23);
+  ctx.closePath();
+  ctx.fillStyle = backing;
+  ctx.fill();
+  for (const [width, color] of [[8, ink], [6, '#874126'], [3, '#c27b3b'], [1, '#ffcf75']]) {
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+  for (const side of [-1, 1]) {
+    const x = side * 23;
+    for (const y of [-14, 17]) inkRect(ctx, x - 4, y, 8, 5, '#d2944d', ink, 1, 1);
+    inkCircle(ctx, x, 1, 2.6, '#ffd788', ink, .9);
+    for (let i = 1; i < 5; i++) {
+      const a = i * .3;
+      inkCircle(ctx, side * Math.sin(a) * 19, -11 - Math.cos(a) * 19, .95, '#ffbf61', null);
+    }
+  }
+  drawStar(ctx, 0, -34, 4, 6, 2.8, '#ffde83', ink, 1);
+  drawWoodPlank(ctx, -29, 22, 58, 7, '#cc8246', '#67331f', 127, ink);
+  wash(ctx, 0, 21, 24, 5, '#33110deb');
+
+  // Only the glass and its reflected light vary inside the original 30px hit circle.
+  ctx.beginPath();
+  ctx.arc(0, 0, 29, 0, Math.PI * 2);
+  ctx.clip();
+  wash(ctx, 0, 5, 28, 27, isVariant ? '#acd4ef80' : '#46ffd3ee');
+  wash(ctx, 0, 21, 18, 3, isVariant ? '#d4e2ec88' : '#74ffcfff');
+  const glass = ctx.createRadialGradient(-5, 1, 1, 0, 6, 16);
+  const colors = isVariant ? ['#cee7ed','#7395ae','#263653','#abdbf2'] : ['#edffad','#26efb5','#01645c','#87fff6'];
+  colors.forEach((c, i) => glass.addColorStop([0,.42,.82,1][i], c));
+  inkRect(ctx, -5, -17, 10, 13, glass, ink, 1.2, 2);
+  ctx.beginPath();
+  if (isVariant) ctx.arc(0, 6, 15, 0, Math.PI * 2);
+  else {
+    ctx.moveTo(-5,-9);
+    ctx.lineTo(-16,3);
+    ctx.lineTo(-6,20);
+    ctx.lineTo(6,20);
+    ctx.lineTo(16,3);
+    ctx.lineTo(5,-9);
+    ctx.closePath();
+  }
+  ctx.fillStyle = glass;
+  ctx.fill();
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.strokeStyle = isVariant ? '#b5dcff' : '#baffde';
+  ctx.lineWidth = .85;
+  ctx.stroke();
+  if (!isVariant) {
+    inkPoly(ctx, [[-15,3],[-7,5],[0,19]], '#ccffff72', null);
+    inkPoly(ctx, [[15,3],[7,5],[0,19]], '#00334877', null);
+    inkPoly(ctx, [[-15,3],[0,-7],[15,3],[0,6]], '#eeffb251', null);
+  }
+  inkRect(ctx, -4.5, -23, 9, 7, '#b65a31', ink, 1.2, 1.5);
+  inkRect(ctx, -6.5, -18, 13, 5, '#dc983b', ink, 1, 1.6);
+  inkRect(ctx, -5, -17, 7, 1.5, '#fff8ba', null);
+  drawStar(ctx, -8, 0, 4, 5.2, 1.6, '#fffef1', null);
+  for (const [x,y,r] of [[-3,-10,1],[6,3,1.4],[3,8,.9],[-2,12,1.2]]) inkCircle(ctx,x,y,r,'#eeffffdd',null);
+  ctx.restore();
+}

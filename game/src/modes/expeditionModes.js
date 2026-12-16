@@ -43,7 +43,9 @@ export const PLAY_MODES = Object.freeze({
   },
 });
 
-export const MODE_ORDER = Object.freeze(['expedition', 'rush', 'zen', 'daily']);
+export const MODE_ORDER = Object.freeze([
+  'expedition', 'rush', 'zen', 'daily',
+]);
 
 export const DIFFICULTY_TIERS = Object.freeze({
   relaxed: {

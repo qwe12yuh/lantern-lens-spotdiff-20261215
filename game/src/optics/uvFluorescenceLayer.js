@@ -32,6 +32,41 @@ const drawArchivalUvFibers = (ctx, cx, cy, radius, px, py, zoom, isVariantPlate)
   ctx.restore();
 }
 
+// Cache only changed pigments, sampled once from the actual supersampled pair.
+// Pale paper stays dark under Wood's glass, warm dyes emit pink and mineral whites emit cyan.
+const emissions = new WeakMap();
+const pigmentMask = ({ left, right, scale }, diff, variant) => {
+  const plate = variant ? right : left;
+  if (!emissions.has(plate)) emissions.set(plate, new Map());
+  const cache = emissions.get(plate);
+  if (cache.has(diff)) return cache.get(diff);
+
+  const size = 2 * diff.r * scale;
+  const x = (diff.x - diff.r) * scale;
+  const y = (diff.y - diff.r) * scale;
+  const mask = document.createElement('canvas');
+  mask.width = mask.height = size;
+  const image = plate.getContext('2d').getImageData(x, y, size, size);
+  const other = (variant ? left : right).getContext('2d').getImageData(x, y, size, size).data;
+  const pixels = image.data;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const r = pixels[i], g = pixels[i+1], b = pixels[i+2];
+    const delta = Math.abs(r-other[i]) + Math.abs(g-other[i+1]) + Math.abs(b-other[i+2]);
+    const warm = Math.min(1, Math.max(0, (r-g) / 58));
+    const gold = Math.min(1, Math.max(0, (g-b) / 52));
+    const energy = Math.max(r, g, b) / 215;
+    const chroma = Math.max(r,g,b) - Math.min(r,g,b);
+    const response = Math.max((chroma - 36) / 50, (Math.min(r,g,b) - 185) / 32);
+    pixels[i] = (26 + 245 * warm + 200 * gold) * energy;
+    pixels[i+1] = (255 - warm * 211 + gold * 135) * energy;
+    pixels[i+2] = (255 - gold * 205 - warm * 47) * energy;
+    pixels[i+3] = Math.min(240, delta * 1.8) * Math.min(1, Math.max(0, response)) * (variant ? 1 : .84);
+  }
+  mask.getContext('2d').putImageData(image, 0, 0);
+  cache.set(diff, mask);
+  return mask;
+};
+
 /**
  * Render the 365nm UV prism optical interior inside an already-clipped circular loupe viewport.
  * Plate A shows crisp archival paper calibration; Plate B fluoresces with cyan-violet reagent
@@ -42,7 +77,11 @@ export function renderUvFluorescencePass(ctx, opts) {
 
   ctx.save();
   // Deep ultraviolet spectral wash
-  ctx.fillStyle = tint || 'rgba(104, 68, 224, 0.24)';
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = tint;
+  ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#1c006748';
   ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
   // Archival paper-fiber verification grid in plate coordinates (moves naturally as you pan!)
@@ -62,36 +101,31 @@ export function renderUvFluorescencePass(ctx, opts) {
     (d) => Math.hypot((d.x - px) * zoom, (d.y - py) * zoom) <= radius + d.r * zoom * 0.7
   );
 
-  if (isVariantPlate) {
-    for (const d of visibleSlips) {
-      const mx = cx + (d.x - px) * zoom;
-      const my = cy + (d.y - py) * zoom;
-      const mr = Math.min(radius * 0.88, d.r * zoom * 0.64);
-      const tell = getTellFamily(d.tell);
+  for (const d of visibleSlips) {
+    const mx = cx + (d.x - px) * zoom;
+    const my = cy + (d.y - py) * zoom;
+    const half = d.r * zoom;
+    ctx.save();
+    ctx.shadowColor = isVariantPlate ? '#00f6ff' : '#ff3de7';
+    ctx.shadowBlur = 10;
+    ctx.drawImage(pigmentMask(state.plates, d, isVariantPlate), mx-half, my-half, half*2, half*2);
+    ctx.restore();
 
-      // Luminous cyan-violet fluorescent reagent wash over forged brushstrokes (crisp even at thumbnail scale!)
-      const fluo = ctx.createRadialGradient(mx, my, 4, mx, my, mr * 1.28);
-      fluo.addColorStop(0, 'rgba(84, 255, 240, 0.44)');
-      fluo.addColorStop(0.55, 'rgba(138, 120, 255, 0.24)');
-      fluo.addColorStop(1, 'rgba(116, 78, 235, 0)');
-      ctx.fillStyle = fluo;
-      ctx.beginPath();
-      ctx.arc(mx, my, mr * 1.28, 0, Math.PI * 2);
-      ctx.fill();
-
+    if (isVariantPlate) {
+      const mr = Math.min(radius * .80, half * .79);
       // Double-glowing cyan-violet fluorescent brushwork contour arcs around forged slip
       ctx.save();
       ctx.shadowColor = 'rgba(72, 255, 244, 0.92)';
       ctx.shadowBlur = 9;
       ctx.strokeStyle = 'rgba(128, 255, 246, 0.96)';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 3.4;
       ctx.setLineDash([10, 5, 3, 5]);
       ctx.beginPath();
       ctx.arc(mx, my, mr, -0.4, Math.PI * 1.65);
       ctx.stroke();
       ctx.setLineDash([]);
       // Secondary inner reagent arc
-      ctx.strokeStyle = 'rgba(210, 174, 255, 0.78)';
+      ctx.strokeStyle = '#ff67df';
       ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.arc(mx, my, mr * 0.84, 0.5, Math.PI * 1.4);
@@ -103,44 +137,32 @@ export function renderUvFluorescencePass(ctx, opts) {
         const a = (i / 10) * Math.PI * 2 + 0.28;
         const sx = mx + Math.cos(a) * (mr * 0.86);
         const sy = my + Math.sin(a) * (mr * 0.86);
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(148, 255, 248, 0.96)' : 'rgba(228, 194, 255, 0.9)';
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(148, 255, 248, 0.96)' : '#ffb64e';
         ctx.beginPath();
         ctx.arc(sx, sy, i % 2 === 0 ? 2.2 : 1.7, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // High-contrast UV watermark Tell badge inside bottom edge of forged region
-      const tagY = Math.min(cy + radius - 14, my + mr * 0.76);
-      const tagX = Math.max(cx - radius + 36, Math.min(cx + radius - 36, mx));
-      ctx.fillStyle = 'rgba(14, 10, 38, 0.92)';
-      ctx.strokeStyle = 'rgba(118, 255, 246, 0.95)';
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.roundRect(tagX - 38, tagY - 8, 76, 16, 4);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#b4ffff';
-      ctx.font = '900 8.8px ui-monospace, Menlo, monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(`UV · ${tell.code}`, tagX, tagY + 0.5);
     }
-  } else if (visibleSlips.length > 0) {
-    // Archival Original Plate A: crisp clean verification watermark stamp showing original unaltered ink
-    const tagY = cy + radius - 14;
-    ctx.fillStyle = 'rgba(22, 16, 46, 0.76)';
-    ctx.strokeStyle = 'rgba(182, 166, 255, 0.55)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.roundRect(cx - 41, tagY - 7.5, 82, 15, 4);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#ddd0ff';
-    ctx.font = '800 8.5px ui-monospace, Menlo, monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('INK · ORIGINAL', cx, tagY + 0.5);
   }
 
+  // A single centered legend stays inside the glass, even between two anomalies.
+  const nearest = visibleSlips.sort((a,b) =>
+    Math.hypot(a.x-px, a.y-py) - Math.hypot(b.x-px, b.y-py))[0];
+  if (nearest) {
+    const tagY = cy + radius - 19;
+    ctx.fillStyle = '#0e0829';
+    ctx.strokeStyle = isVariantPlate ? '#51faff' : '#bf92ff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(cx - 40, tagY - 8, 80, 16, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isVariantPlate ? '#a3ffff' : '#f3ddff';
+    ctx.font = '900 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isVariantPlate ? `UV · ${getTellFamily(nearest.tell).code}` : 'ORIGINAL', cx, tagY + .5);
+  }
   ctx.restore();
 }

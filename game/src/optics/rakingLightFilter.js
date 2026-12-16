@@ -14,20 +14,29 @@ export function renderOilRakingLightPass(ctx, { cx, cy, radius, elapsed = 0 }) {
   ctx.fillStyle = raking;
   ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
-  // Subtle diagonal raking shimmer bands evoking angled lamp glass
+  // A broad grazing beam with a bright leading edge and a cool, shaded falloff.
   ctx.globalCompositeOperation = 'screen';
-  ctx.strokeStyle = 'rgba(255, 224, 142, 0.14)';
-  ctx.lineWidth = 7;
-  for (let i = -2; i <= 2; i++) {
-    ctx.beginPath();
-    ctx.moveTo(cx - radius + i * 28, cy - radius);
-    ctx.lineTo(cx - radius + i * 28 + 42, cy + radius);
-    ctx.stroke();
-  }
+  const beam = ctx.createLinearGradient(cx-radius, cy-radius*.65, cx+radius, cy+radius*.65);
+  beam.addColorStop(0, '#fff9bc');
+  beam.addColorStop(.22 + flicker, '#ff9416cb');
+  beam.addColorStop(.28 + flicker, '#ffdf8599');
+  beam.addColorStop(.3 + flicker, '#ff881837');
+  beam.addColorStop(.58, '#ff900500');
+  beam.addColorStop(.92, '#ff8f173b');
+  ctx.fillStyle = beam;
+  ctx.fillRect(cx-radius, cy-radius, radius*2, radius*2);
   ctx.globalCompositeOperation = 'source-over';
+  ctx.strokeStyle = '#ffb42c';
+  ctx.shadowBlur = 12;
+  ctx.shadowColor = '#ff9200';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius-3, 0, 2*Math.PI);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
 
   // Micro raking-angle indicator badge along bottom rim
-  const tagY = cy + radius - 14;
+  const tagY = cy + radius - 20;
   ctx.fillStyle = 'rgba(34, 18, 8, 0.8)';
   ctx.strokeStyle = 'rgba(248, 194, 96, 0.65)';
   ctx.lineWidth = 1;
@@ -36,7 +45,7 @@ export function renderOilRakingLightPass(ctx, { cx, cy, radius, elapsed = 0 }) {
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#ffe6a6';
-  ctx.font = '800 8.5px ui-monospace, Menlo, monospace';
+  ctx.font = '800 10px ui-monospace, Menlo, monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('OIL · RAKING', cx, tagY + 0.5);

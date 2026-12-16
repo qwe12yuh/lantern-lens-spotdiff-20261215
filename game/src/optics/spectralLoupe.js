@@ -46,13 +46,15 @@ export const LENS_SPECTRUMS = Object.freeze({
     rimLight: '#e0d1ff',
     rimMid: '#8a66e8',
     rimDark: '#36216b',
-    tint: 'rgba(116, 78, 235, 0.22)',
+    tint: '#37229e',
     reticle: 'rgba(156, 245, 255, 0.9)',
     description: '365nm UV fluorescence prism revealing subtle ink watermarks & craft lines.',
   },
 });
 
-export const LENS_ORDER = Object.freeze(['daylight', 'oil', 'uv']);
+export const LENS_ORDER = Object.freeze([
+  'daylight', 'oil', 'uv',
+]);
 
 export function getLensSpectrum(id) {
   return LENS_SPECTRUMS[id] || LENS_SPECTRUMS.daylight;
@@ -76,38 +78,37 @@ export function drawDualPanelSpectralLoupe(ctx, state, layout = defaultLoupeLayo
   const scale = plates.scale || 2;
 
   const renderSingleLens = (panel, plateCanvas, sideTag, isVariantPlate) => {
-    const cx = panel.x + px;
+    const margin = radius + 13;
+    const cx = panel.x + Math.max(margin, Math.min(panel.w - margin, px));
     // Lift the glass over a nearby lower pin so its number remains readable.
     const lift = Math.max(0, ...state.chapter.diffs.map(d => {
       if (!state.foundIds.has(d.id) || d.y <= py || py < radius + 96) return 0;
       const clearance = radius + d.r + 26;
       return Math.min(59, (d.y - py) * 1.5, Math.sqrt(Math.max(0, clearance ** 2 - (d.x - px) ** 2)) - (d.y - py));
     }));
-    const cy = panel.y + py - lift;
+    const cy = panel.y + Math.max(margin, Math.min(panel.h - margin, py - lift));
 
     ctx.save();
     // Mahogany & brass handle angled away from neighboring props
-    const handleAng = lift > 0 ? 0.52 : px < 220 ? 1.98 : 0.76;
-    const hx1 = cx + Math.cos(handleAng) * (radius + 4);
-    const hy1 = cy + Math.sin(handleAng) * (radius + 4);
-    const hx2 = cx + Math.cos(handleAng) * (radius + 35);
-    const hy2 = cy + Math.sin(handleAng) * (radius + 35);
+    const handleAng = (cy > panel.y + panel.h - radius - 58 ? -1 : 1) *
+      (px < 150 ? 2.15 : px > panel.w - 75 ? 2.36 : py < radius + 44 ? .65 : .88);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(handleAng);
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#160d08';
-    ctx.lineWidth = 14;
-    ctx.beginPath();
-    ctx.moveTo(hx1, hy1);
-    ctx.lineTo(hx2, hy2);
-    ctx.stroke();
-    ctx.strokeStyle = '#6c3f20';
-    ctx.lineWidth = 9.5;
-    ctx.stroke();
-    ctx.strokeStyle = lens.rimMid;
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(hx1, hy1);
-    ctx.lineTo(cx + Math.cos(handleAng) * (radius + 14), cy + Math.sin(handleAng) * (radius + 14));
-    ctx.stroke();
+    for (const [width, color] of [[18,'#160c07'],[14,'#b66d2c'],[11,'#612614'],[4,'#9e4c23']]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(radius + 6, 0);
+      ctx.lineTo(radius + 49, 0);
+      ctx.stroke();
+    }
+    const band = ctx.createLinearGradient(0,-9,0,9);
+    for (const [t,c] of [[0,'#823d12'],[.25,'#fff6b3'],[.6,'#d28d2d'],[1,'#623212']]) band.addColorStop(t,c);
+    ctx.fillStyle = band;
+    for (const dx of [10,16,44,49]) ctx.fillRect(radius+dx,-9,4,18);
+    ctx.restore();
 
     // Soft elevated drop shadow
     ctx.shadowColor = 'rgba(8,4,2,0.74)';
@@ -159,7 +160,7 @@ export function drawDualPanelSpectralLoupe(ctx, state, layout = defaultLoupeLayo
 
     // Crystal curvature glare & specular arc
     const gl = ctx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.32, radius * 0.08, cx, cy, radius);
-    gl.addColorStop(0, 'rgba(255,254,242,0.26)');
+    gl.addColorStop(0, lens.id === 'uv' ? '#8576ff08' : '#fffee91e');
     gl.addColorStop(0.55, 'rgba(255,250,232,0.03)');
     gl.addColorStop(1, 'rgba(18,10,6,0.34)');
     ctx.fillStyle = gl;
@@ -176,18 +177,22 @@ export function drawDualPanelSpectralLoupe(ctx, state, layout = defaultLoupeLayo
     ctx.arc(cx, cy, radius - 9, Math.PI * 1.12, Math.PI * 1.44);
     ctx.stroke();
 
-    // Precision sighting reticle
-    ctx.strokeStyle = lens.reticle;
-    ctx.lineWidth = 1.15;
+    // Paired open sights leave the central specimen unobstructed.
+    ctx.translate(cx, cy);
     ctx.beginPath();
-    ctx.moveTo(cx - 14, cy);
-    ctx.lineTo(cx - 4, cy);
-    ctx.moveTo(cx + 4, cy);
-    ctx.lineTo(cx + 14, cy);
-    ctx.moveTo(cx, cy - 14);
-    ctx.lineTo(cx, cy - 4);
-    ctx.moveTo(cx, cy + 4);
-    ctx.lineTo(cx, cy + 14);
+    for (let i = 0; i < 4; i++) {
+      ctx.rotate(Math.PI / 2);
+      if (i === 0 && lens.id !== 'daylight') continue;
+      ctx.moveTo(radius - 17, 0);
+      ctx.lineTo(radius - 4, 0);
+      ctx.moveTo(radius - 13, -5);
+      ctx.lineTo(radius - 13, 5);
+    }
+    ctx.strokeStyle = '#150b18c9';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.strokeStyle = lens.reticle;
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
 
@@ -228,27 +233,27 @@ export function drawDualPanelSpectralLoupe(ctx, state, layout = defaultLoupeLayo
     ctx.restore();
 
     // Engraved top magnification & spectrum badge
-    const above = cy - radius - 22;
-    const topPin = state.chapter.diffs.some(d => state.foundIds.has(d.id) &&
+    const above = cy - radius - 25;
+    const topPin = state.chapter.diffs.some(d => d.y < py &&
       Math.abs(panel.x + d.x - cx) < 76 + d.r && Math.abs(panel.y + d.y - above) < d.r + 20);
-    const lateral = topPin && above >= panel.y + 18 ? (px < panel.w / 2 ? 132 : -132) : 0;
-    const badgeY = lateral ? cy - 66 : above < panel.y + 18 ? cy + radius + 22 : above;
+    const lateral = topPin && above >= panel.y + 18 ? (px < panel.w / 2 ? 131 : -131) : 0;
+    const badgeY = lateral ? cy - 86 : above < panel.y + 18 ? cy + radius + 25 : above;
     const badgeX = Math.max(panel.x + 76, Math.min(panel.x + panel.w - 76, cx + lateral));
     ctx.fillStyle = lens.id === 'uv' ? 'rgba(24,15,48,0.95)' : 'rgba(26,16,10,0.95)';
     ctx.strokeStyle = rg;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(badgeX - 69, badgeY - 10, 138, 20, 6);
+    ctx.roundRect(badgeX - 75, badgeY - 11, 150, 22, 6);
     ctx.fill();
     ctx.stroke();
-    for (const dx of [-61, 61]) {
+    for (const dx of [-68, 68]) {
       ctx.fillStyle = rg;
       ctx.beginPath();
       ctx.arc(badgeX + dx, badgeY, 2.1, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.fillStyle = lens.rimLight;
-    ctx.font = '800 10px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.font = '800 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`${lens.badgePrefix} · ${sideTag}`, badgeX, badgeY + 0.5);
